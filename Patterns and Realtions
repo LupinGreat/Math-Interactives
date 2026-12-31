@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patterns &amp; Relationships | Math Interactives</title>
+<style>
+:root{--black:#171717;--white:#fff;--grey:#686868;--light:#f7f7f4;--yellow:#ffe58a;--blue:#b9ddff;--border:2.5px solid var(--black);--radius:20px}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Trebuchet MS",Arial,sans-serif;background:var(--white);color:var(--black);height:100vh;display:flex;flex-direction:column;font-size:clamp(16px,2.1vw,34px);line-height:1.5}
+header,footer{display:flex;gap:.6em;align-items:center;justify-content:space-between;padding:.5em 1em;font-size:.65em;flex-wrap:wrap}
+header{border-bottom:2px solid var(--black)}
+footer{border-top:var(--border);background:var(--light)}
+.logo{display:flex;align-items:center;gap:.5em;font-weight:900;font-size:1.15em;color:inherit;text-decoration:none}
+.logo span{width:1.9em;height:1.9em;display:grid;place-items:center;background:var(--yellow);border:var(--border);border-radius:12px;transform:rotate(-4deg)}
+button,select,.home{font:inherit;font-weight:bold;padding:.4em 1em;border:2px solid var(--black);border-radius:30px;background:var(--white);color:var(--black);cursor:pointer;text-decoration:none;transition:transform .18s,box-shadow .18s}
+button:hover,.home:hover{transform:translateY(-2px);box-shadow:0 4px 0 var(--black)}
+#next{background:var(--black);color:var(--white)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:4px solid #2769d9;outline-offset:4px}
+main{flex:1;overflow:auto;padding:.3em 1.5em;text-align:center}
+h1{font-size:1.4em;font-weight:900;margin:.1em 0 .4em;text-decoration-skip-ink:none;line-height:1.15;text-decoration:underline;text-decoration-color:var(--yellow);text-decoration-thickness:8px;text-underline-offset:6px}
+p{margin:.3em 0}
+.row{display:flex;gap:1.2em;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+table{border-collapse:separate;border-spacing:0;margin:.4em auto;background:var(--white);border:var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:0 4px 0 var(--black)}
+th,td{border-right:2px solid var(--black);border-bottom:2px solid var(--black);padding:.08em .9em;min-width:3em}
+tr>:last-child{border-right:0}
+tr:last-child td{border-bottom:0}
+th{background:#d7ebff}
+pre{font-family:Consolas,monospace;line-height:1.2;margin:.4em auto;padding:.5em 1em;display:inline-block;text-align:left;border:var(--border);border-radius:var(--radius);background:var(--light)}
+#ans{margin:.7em auto;padding:.5em 1em;background:#d8f2dd;border:var(--border);border-radius:var(--radius);display:inline-block}
+[hidden]{display:none!important}
+#clock{font-weight:900;font-size:1.4em;min-width:3.5em;display:inline-block;text-align:center}
+.done{color:#c62828}
+.fig{display:grid;grid-template-columns:repeat(8,1em);gap:.15em;justify-content:center;align-content:end;min-height:4em}
+.fig i{width:1em;height:1em;background:var(--blue);border:2px solid var(--black);border-radius:.25em}
+svg{width:45vw;height:auto;max-height:55vh}
+svg text{font-size:22px;fill:var(--black)}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="https://im.j10education.com/"><span>&pi;</span> Math Interactives</a>
+  <select id="pick" aria-label="Choose period"></select>
+  <span id="where"></span>
+  <span><button id="timerBtn">Start timer</button> <span id="clock">0:00</span></span>
+  <span><button id="full">Full screen</button> <a class="home" href="https://im.j10education.com/">&larr; Home</a></span>
+</header>
+<main id="stage"></main>
+<footer>
+  <button id="prev">&#9664; Back</button>
+  <button id="show">Show answers</button>
+  <button id="next">Next &#9654;</button>
+</footer>
+<script>
+// T("Input|Output", "1|3", "2|6") makes a table
+const T = (head, ...rows) => "<table><tr>" + head.split("|").map(c => `<th>${c}</th>`).join("") + "</tr>" +
+  rows.map(r => "<tr>" + r.split("|").map(c => `<td>${c}</td>`).join("") + "</tr>").join("") + "</table>";
+const P = (...lines) => lines.map(l => `<p>${l}</p>`).join("");
+const R = (...parts) => `<div class="row">${parts.map(x => `<div>${x}</div>`).join("")}</div>`;
+const pre = s => `<pre>${s}</pre>`;
+
+// Each slide: [title, minutes, content, answers, widget]
+const std = (goal, warm, notes, l1, l2, l3, exit, extra) => [
+  ["Goal", 0, P(goal)],
+  ["Warm-up", 5, warm],
+  ["Notes and examples", 12, notes[0], notes[1]],
+  ...(extra || []),
+  ["Practice: Level 1", 23, l1[0], l1[1]],
+  ["Practice: Level 2", 23, l2[0], l2[1]],
+  ["Practice: Level 3", 23, l3[0], l3[1]],
+  ["Exit ticket", 5, exit[0], exit[1]]
+];
+
+const squares = " _           _ _         _ _ _\n|_|         |_|_|       |_|_|_|";
+
+const lessons = [
+["1. Growing and shrinking patterns", std(
+  "I can say if a pattern grows or shrinks, and what changes.",
+  P("Count up from 1 to 10.", "Count down from 10 to 1.", "2, 4, 6, ___"),
+  [P("<b>Growing:</b> 2, 4, 6, 8. Start at 2. Add 2 each time.", "<b>Shrinking:</b> 10, 8, 6, 4. Start at 10. Subtract 2 each time.")],
+  [P("Use counters.", "1) 1, 2, 3, ___, ___", "2) 5, 4, 3, ___, ___", "3) Build 2, 4, 6. Build what comes next."), "4, 5 &middot; 2, 1 &middot; 8"],
+  [P("1) 5, 10, 15, ___, ___", "2) 20, 18, 16, ___, ___", "3) 4, 7, 10, ___, ___ Write the rule."), "20, 25 &middot; 14, 12 &middot; 13, 16 (start at 4, add 3)"],
+  [P("1) 30, 26, 22, ___, ___ Write the rule.", "2) 7, 16, 25, ___, ___ Write the rule.", "3) Make one growing and one shrinking pattern. Write each rule."), "18, 14 (subtract 4) &middot; 34, 43 (add 9) &middot; answers vary"],
+  [P("4, 6, 8, ___", "Is it growing or shrinking?"), "10, growing"],
+  [["Watch it grow", 0, P("What changes each time?"), "", {type:"blocks", start:1, step:1}]]
+)],
+["2. Going down and going across", std(
+  "I can find the input and output, and see how they are connected.",
+  P("3, 6, 9, ___", "3 groups of 2 = ___"),
+  [R(T("Input|Output","1|3","2|6","3|9","4|12"), P("<b>Going down:</b> the output adds 3.", "<b>Going across:</b> input &times; 3 = output.", "Input 10 gives 10 &times; 3 = 30."))],
+  [P("Point to the input column, then the output column.") + T("Input|Output","1|2","2|3","3|4","4|?") + P("What happens going down?"), "5 &middot; adds 1"],
+  [T("Input|Output","1|5","2|10","3|15","4|20") + P("Write the rule going down and going across.", "Find the output for input 8."), "down add 5 &middot; across &times; 5 &middot; 40"],
+  [R("A" + T("Input|Output","2|8","3|12","4|16","5|20"), "B" + T("Input|Output","2|10","4|12","6|14","8|16")) + P("Write both rules for each table.", "A: find the output for input 25. B: for input 20."), "A: down add 4, across &times; 4, 100<br>B: down add 2, across add 8, 28"],
+  [P("Inputs 1, 2, 3 give outputs 2, 4, 6.", "Say the rule going down and going across."), "down add 2 &middot; across &times; 2"]
+)],
+["3. Add and subtract rules", std(
+  "I can use and find an add or subtract rule going across.",
+  P("5 + 2", "10 + 5", "15 &minus; 5", "20 &minus; 2"),
+  [R(T("Input|Add 4","1|5","2|6","3|7"), T("Input|Subtract 3","10|7","9|6","8|5")) + P("Use the same rule on every row.")],
+  [R(T("Input|Add 1","1|?","2|?","3|?"), T("Input|Subtract 1","5|?","4|?","3|?")), "2, 3, 4 &middot; 4, 3, 2"],
+  [R(T("Input|Add 5","5|?","10|?","15|?","20|?"), T("Input|Subtract 2","8|?","10|?","12|?","14|?")) + P("Find the rule: 3 &rarr; 10, 4 &rarr; 11, 5 &rarr; 12"), "10, 15, 20, 25 &middot; 6, 8, 10, 12 &middot; add 7"],
+  [R(T("Input|Add 13","225|?","270|?","303|?","481|?"), T("Input|Subtract 12","138|?","163|?","195|?","206|?")) + P("1) Find the rule: 47 &rarr; 39, 62 &rarr; 54, 90 &rarr; 82", "2) Make your own table. A partner finds the rule."), "238, 283, 316, 494 &middot; 126, 151, 183, 194 &middot; subtract 8"],
+  [P("Add 4. Input 6. Output?", "Subtract 5. Input 12. Output?"), "10 &middot; 7"]
+)],
+["4. Multiply and divide rules", std(
+  "I can use and find a multiply or divide rule.",
+  P("Skip count by 2s, 5s and 10s."),
+  [P("<b>Multiply</b> means equal groups: 3 groups of 2 = 6.", "<b>Divide</b> means share equally: 8 into 2 groups = 4 each.") + R(T("Input|&times; 2","1|2","2|4","3|6"), T("Input|&divide; 2","4|2","6|3","8|4"))],
+  [P("Make groups with counters.") + R(T("Input|&times; 2","1|?","2|?","3|?"), T("Input|&divide; 2","4|?","6|?","8|?")), "2, 4, 6 &middot; 2, 3, 4"],
+  [R(T("Input|&times; 5","2|?","3|?","4|?","5|?"), T("Input|&divide; 2","6|?","8|?","10|?","12|?")) + P("Find the rule: 2 &rarr; 6, 4 &rarr; 12, 5 &rarr; 15"), "10, 15, 20, 25 &middot; 3, 4, 5, 6 &middot; &times; 3"],
+  [R(T("Input|&times; 8","7|?","12|?","15|?","25|?"), T("Input|&divide; 6","18|?","30|?","54|?","78|?")) + P("1) Find the rule: 20 &rarr; 2, 70 &rarr; 7, 120 &rarr; 12", "2) Two steps: &times; 2, then &minus; 1. Use 1, 2, 3, 9."), "56, 96, 120, 200 &middot; 3, 5, 9, 13 &middot; &divide; 10 &middot; 1, 3, 5, 17"],
+  [P("&times; 3. Input 4. Output?", "&divide; 2. Input 10. Output?"), "12 &middot; 5"]
+)],
+["5. Missing values and errors", std(
+  "I can find a missing number and fix a mistake in a table.",
+  P("2, 4, 6, ___", "20, 18, 16, ___", "___ + 3 = 8"),
+  [P("<b>Work backwards:</b> add 5, output 15: 15 &minus; 5 = 10.", "&times; 3, output 27: 27 &divide; 3 = 9.", "<b>Find a mistake:</b> check every row.") + T("Input|Add 3","2|5","4|7","6|10 &#10007;")],
+  [P("Rule: add 1", "1) 1 &rarr; 2, 2 &rarr; ?, ? &rarr; 4", "2) Find the mistake: 1 &rarr; 2, 2 &rarr; 3, 3 &rarr; 5"), "3, 3 &middot; 3 &rarr; 5 should be 4"],
+  [P("1) Add 5: 5 &rarr; 10, ? &rarr; 15, 15 &rarr; ?", "2) Subtract 2: 6 &rarr; 4, ? &rarr; 6, 10 &rarr; ?", "3) Find the mistake (&times; 2): 2 &rarr; 4, 3 &rarr; 6, 4 &rarr; 9, 5 &rarr; 10"), "10, 20 &middot; 8, 8 &middot; 4 &rarr; 9 should be 8"],
+  [P("1) &times; 3: 4 &rarr; 12, 6 &rarr; ?, ? &rarr; 27, 10 &rarr; ?", "2) Matt adds the same number of blocks each phase. Fill in A and B. Find the mistake in C.") + T("Phase|A|B|C","1|10|?|13","2|?|12|18","3|?|?|21","4|22|?|25","5|?|27|29"), "18, 9, 30<br>A: 10, 14, 18, 22, 26 &middot; B: 7, 12, 17, 22, 27 &middot; C: 18 should be 17"],
+  [P("Add 4. Output 12. Input?", "Fix it (add 2): 1 &rarr; 3, 2 &rarr; 4, 3 &rarr; 6"), "8 &middot; 3 &rarr; 6 should be 5"]
+)],
+["6. Block and line patterns", std(
+  "I can turn a pattern into a table, predict, and check.",
+  P("4, 7, 10, ___", "What changes each time?"),
+  [P("Squares made with toothpicks. Predict figure 4.") + pre(squares) + T("Figure|Toothpicks","1|4","2|7","3|10","4|?"), "13 (it grows by 3)"],
+  [P("Build with counters. Make a table. Build figure 4.") + pre("Figure 1    Figure 2    Figure 3\n\u25cf \u25cf         \u25cf \u25cf \u25cf \u25cf     \u25cf \u25cf \u25cf \u25cf \u25cf \u25cf"), "figure 4 has 8"],
+  [pre("Figure 1    Figure 2    Figure 3\n                        \u25a0\n            \u25a0           \u25a0\n\u25a0           \u25a0           \u25a0\n\u25a0 \u25a0         \u25a0 \u25a0 \u25a0       \u25a0 \u25a0 \u25a0 \u25a0") + P("1) Make a table. 2) Draw figure 4. 3) Predict figure 8."), "3, 5, 7 &middot; figure 4 is 9 &middot; figure 8 is 17"],
+  [P("Banquet tables pushed together in a row.") + pre("  o         o o         o o o\no \u25a1 o     o \u25a1 \u25a1 o     o \u25a1 \u25a1 \u25a1 o\n  o         o o         o o o") + P("1) Table for 1 to 5 tables. Write the rule going down.", "2) Seats for 10 tables? 15 tables?", "3) Which seats more: 8 together or 8 apart?"), "4, 6, 8, 10, 12 (add 2) &middot; 22 and 32 &middot; apart (32, together 18)"],
+  [P("Figures have 2, 4, 6, 8 blocks.", "How many in figure 5?"), "10"],
+  [["Predict, then check", 0, P("How many blocks come next?"), "", {type:"blocks", start:3, step:2}]]
+)],
+["7. Tables and graphs", std(
+  "I can make a graph from a table, and a table from a graph.",
+  P("Cans: day 1 = 2, day 2 = 4, day 3 = 6.", "What do you notice?"),
+  [P("Day goes <b>across</b> the bottom. Value goes <b>up</b> the side.", "Each row is one dot. Leave the dots unjoined.") + T("Day|Cans","1|2","2|4","3|6","4|8")],
+  [P("Stack blocks, then draw.") + T("Day|Blocks","1|1","2|2","3|3"), "1, 2 and 3 blocks high"],
+  [T("Week|Books read","1|3","2|5","3|7","4|9") + P("Draw the graph. Predict week 5."), "11"],
+  [P("1) Smiles each hour, dots at (1,12) (2,10) (3,8) (4,6) (5,4).", "Make the table, write the rule. When is it 0?", "2) Start at 3, add 3. Table for 5 terms, then graph."), "subtract 2, 0 at hour 7 &middot; 3, 6, 9, 12, 15"],
+  [P("Where does the day number go on a graph?"), "across the bottom"],
+  [["Table to graph", 0, P("Where does the next dot go?"), "", {type:"graph", x:"Day", y:"Cans", values:[2,4,6,8]}]]
+)],
+["8. Problem solving", std(
+  "I can use a table and graph to answer a real question.",
+  P("You save $5 a day.", "How much after 1, 2 and 3 days?"),
+  [P("1) What changes? 2) Make a table. 3) Find the rule. 4) Answer.") + T("Days|Money ($)","1|5","2|10","3|15","4|20") + P("Days &times; 5. After 10 days: $50.")],
+  [P("Use counters as coins.", "1) A pencil costs $1. Cost of 1, 2, 3 pencils?", "2) An eraser costs $2. Cost of 1, 2, 3 erasers?"), "$1, $2, $3 &middot; $2, $4, $6"],
+  [P("A notebook costs $3.", "1) Table for 1 to 5 notebooks, then graph.", "2) How many can you buy with $24?"), "$3, $6, $9, $12, $15 &middot; 8 notebooks"],
+  [P("1) Becky exercises 60, 110, 160, 210 minutes in weeks 1 to 4. Minutes in week 10? 30? 52?", "2) Chris studies 45 minutes a night. Table and graph for 5 nights. Total after 8 nights? Nights to reach 585 minutes?"), "510, 1510, 2610 &middot; 45, 90, 135, 180, 225 &middot; 360 &middot; 13 nights"],
+  [P("A book costs $4.", "What do 3 books cost?"), "$12"],
+  [["Money graph", 0, P("How much on the next day?"), "", {type:"graph", x:"Day", y:"Dollars", values:[5,10,15,20,25]}]]
+)],
+["9. Assessment", [
+  ["Review", 8, P("What is input?", "What is output?", "What is going down?", "What is going across?")],
+  ["Level 2", 32, P("1) Add 5: outputs for 5, 10, 15, 20.", "2) 1&rarr;3, 2&rarr;6, 3&rarr;9, 4&rarr;12. Rule going down and across.", "3) Find the mistake (add 2): 1&rarr;3, 2&rarr;4, 3&rarr;6, 4&rarr;6", "4) Subtract 4: 9 &rarr; ?, ? &rarr; 8", "5) You earn $4 a day. Table and graph for 5 days. Total?"), "10, 15, 20, 25 &middot; add 3, &times; 3 &middot; 3&rarr;6 should be 5 &middot; 5 and 12 &middot; $20"],
+  ["Level 3", 32, P("1) Terms 1, 2, 3 are 7, 11, 15. Find terms 4, 5, 6, 10 and the rule.", "2) &times; 3: 6 &rarr; ?, ? &rarr; 27, 10 &rarr; ?", "3) Start with 4 blocks, add 3. Draw figures 1 to 3, table for 5, find figure 8.", "4) Days 1 to 4: $5, $10, $15, $20. Graph. Predict day 6.", "5) Save $20 a week. Table for 6 weeks, rule across, 10 weeks, weeks to $300.", "6) Find the mistake: 8, 14, 20, 25, 32"), "1) 19, 23, 27, 43; start at 7, add 4 &middot; 2) 18, 9, 30<br>3) 4, 7, 10, 13, 16; 25 &middot; 4) $30<br>5) 20 to 120 by 20s; &times; 20; $200; 15 &middot; 6) 25 should be 26"],
+  ["Reflection", 5, P("Thumbs up, sideways or down:", "I can use a table to solve a problem.")]
+]]
+];
+
+const $ = id => document.getElementById(id);
+let lesson = 0, slide = 0, shown = 1, left = 0, tick = null;
+
+function drawWidget(w) {
+  const box = document.createElement("div");
+  const render = () => {
+    if (w.type === "blocks") {
+      let figs = "", rows = [];
+      for (let n = 1; n <= shown; n++) {
+        const count = w.start + (n - 1) * w.step;
+        figs += `<div><div class="fig" style="grid-template-columns:repeat(3,1em)">${"<i></i>".repeat(count)}</div>Figure ${n}</div>`;
+        rows.push(`${n}|${count}`);
+      }
+      box.innerHTML = `<div class="row">${figs}</div>` + T("Figure|Blocks", ...rows);
+    } else {
+      const v = w.values, top = Math.max(...v), W = 600, H = 340;
+      const X = i => 60 + i * (500 / v.length), Y = n => 290 - n * (260 / top);
+      let s = `<line x1="60" y1="290" x2="580" y2="290" stroke="#171717" stroke-width="3"/><line x1="60" y1="20" x2="60" y2="290" stroke="#171717" stroke-width="3"/><text x="300" y="335">${w.x}</text><text x="5" y="16">${w.y}</text><text x="40" y="295">0</text>`;
+      v.forEach((n, i) => {
+        s += `<text x="${X(i+1)-5}" y="312">${i+1}</text><text x="25" y="${Y(n)+5}">${n}</text>`;
+        if (i < shown) s += `<circle cx="${X(i+1)}" cy="${Y(n)}" r="9" fill="#171717"/>`;
+      });
+      box.innerHTML = R(T(`${w.x}|${w.y}`, ...v.map((n, i) => `${i+1}|${i < shown ? n : "?"}`)), `<svg viewBox="0 0 ${W} ${H}">${s}</svg>`);
+    }
+    const max = w.type === "graph" ? w.values.length : 6;
+    const more = document.createElement("button"), reset = document.createElement("button");
+    more.textContent = "Add one"; reset.textContent = "Start again";
+    more.onclick = () => { shown = Math.min(shown + 1, max); render(); };
+    reset.onclick = () => { shown = 1; render(); };
+    box.append(more, " ", reset);
+  };
+  render();
+  return box;
+}
+
+function stopTimer() { clearInterval(tick); tick = null; }
+function paintClock() {
+  $("clock").textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+  $("clock").className = left === 0 && !$("timerBtn").hidden ? "done" : "";
+}
+
+function show() {
+  const [name, slides] = lessons[lesson];
+  const [title, mins, body, answers, widget] = slides[slide];
+  $("stage").innerHTML = `<h1>${title}</h1>${body}` + (answers ? `<div id="ans" hidden><b>Answers:</b> ${answers}</div>` : "");
+  if (widget) { shown = 1; $("stage").append(drawWidget(widget)); }
+  $("stage").scrollTop = 0;
+  $("where").textContent = `Period ${name} (${slide + 1}/${slides.length})`;
+  $("show").hidden = !answers;
+  $("show").textContent = "Show answers";
+  $("pick").value = lesson;
+}
+
+// The timer keeps running between the three level slides
+function go(step) {
+  const slides = lessons[lesson][1];
+  const before = slides[slide][1];
+  const to = Math.max(0, Math.min(slides.length - 1, slide + step));
+  if (to === slide) return;
+  slide = to;
+  show();
+  const mins = slides[slide][1];
+  const sameBlock = mins === before && mins >= 23;
+  if (!sameBlock) setTimer(mins);
+}
+function setTimer(mins) {
+  stopTimer();
+  left = mins * 60;
+  $("timerBtn").hidden = !mins;
+  $("clock").hidden = !mins;
+  $("timerBtn").textContent = "Start timer";
+  paintClock();
+}
+function toggleAnswers() {
+  const a = $("ans");
+  if (!a) return;
+  a.hidden = !a.hidden;
+  $("show").textContent = a.hidden ? "Show answers" : "Hide answers";
+  if (!a.hidden) a.scrollIntoView({block: "nearest"});
+}
+
+$("pick").innerHTML = lessons.map((l, i) => `<option value="${i}">Period ${l[0]}</option>`).join("");
+$("pick").onchange = e => { lesson = +e.target.value; slide = 0; show(); setTimer(lessons[lesson][1][0][1]); e.target.blur(); };
+$("prev").onclick = () => go(-1);
+$("next").onclick = () => go(1);
+$("show").onclick = toggleAnswers;
+$("timerBtn").onclick = () => {
+  if (tick) { stopTimer(); $("timerBtn").textContent = "Start timer"; return; }
+  if (!left) left = lessons[lesson][1][slide][1] * 60;
+  $("timerBtn").textContent = "Pause";
+  paintClock();
+  tick = setInterval(() => {
+    left--; paintClock();
+    if (left <= 0) { stopTimer(); $("timerBtn").textContent = "Start timer"; }
+  }, 1000);
+};
+$("full").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT") return;
+  if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(1); }
+  if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(-1); }
+  if (e.key.toLowerCase() === "a") toggleAnswers();
+});
+
+show();
+setTimer(0);
+</script>
+</body>
+</html>
