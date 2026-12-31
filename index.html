@@ -698,7 +698,17 @@ const activities = [
     colour: "blue",
     picture: "addition",
     isNew: false
-  }
+  },
+  {
+  title: "Patterns & Relationships",
+  description:
+    "Use tables of values to solve problems, and represent and describe patterns and relationships with graphs and tables.",
+  group: "Number",
+  link: "PASTE_LINK_HERE",
+  colour: "blue",
+  picture: "patternsRelationships",
+  isNew: false
+}
 
 ];
 
@@ -800,7 +810,28 @@ function illustration(type) {
       <path d="M85 56 H94"/>
       <text x="70" y="118" font-size="27" fill="#171717" stroke="none" font-weight="bold">= 15</text>
       <path d="M32 17 L38 10 M146 15 L151 8 M20 105 L26 98" stroke-width="3"/>
-    `
+    `,
+    patternsRelationships: `
+  <rect x="22" y="30" width="68" height="76" rx="7" fill="#fff"/>
+  <path d="M22 55 H90 M22 80 H90 M56 30 V106"
+    stroke="#2563eb" stroke-width="2"/>
+  <text x="34" y="49" font-size="13" fill="#171717" font-weight="bold">x</text>
+  <text x="67" y="49" font-size="13" fill="#171717" font-weight="bold">y</text>
+  <text x="35" y="73" font-size="13" fill="#171717">1</text>
+  <text x="66" y="73" font-size="13" fill="#171717">2</text>
+  <text x="35" y="98" font-size="13" fill="#171717">2</text>
+  <text x="66" y="98" font-size="13" fill="#171717">4</text>
+
+  <path d="M108 108 V32 M108 108 H158"
+    fill="none" stroke="#171717" stroke-width="2"
+    stroke-linecap="round"/>
+  <path d="M119 91 L133 70 L147 49"
+    fill="none" stroke="#2563eb" stroke-width="3"
+    stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="119" cy="91" r="4" fill="#2563eb"/>
+  <circle cx="133" cy="70" r="4" fill="#2563eb"/>
+  <circle cx="147" cy="49" r="4" fill="#2563eb"/>
+`
 
   };
 
