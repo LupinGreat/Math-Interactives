@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operations Step by Step | Math Interactives</title>
+<style>
+  :root { --black:#171717; --white:#fff; --grey:#686868; --light:#f7f7f4; --yellow:#ffe58a; --blue:#b9ddff; --border:2.5px solid var(--black); --radius:20px; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: "Trebuchet MS", Arial, sans-serif; background: var(--white); color: var(--black); height: 100vh; display: flex; flex-direction: column; text-align: center; }
+
+  header, footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 16px; }
+  header { border-bottom: 2px solid var(--black); }
+  footer { border-top: var(--border); background: var(--light); }
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 20px; color: inherit; text-decoration: none; }
+  .logo span { width: 36px; height: 36px; display: grid; place-items: center; background: var(--yellow); border: var(--border); border-radius: 12px; transform: rotate(-4deg); }
+
+  button, input, .home { font: bold 16px "Trebuchet MS", Arial, sans-serif; padding: 6px 16px; border-radius: 30px; border: 2px solid var(--black); background: var(--white); color: var(--black); }
+  button, .home { cursor: pointer; text-decoration: none; transition: transform .18s, box-shadow .18s; }
+  button:hover, .home:hover { transform: translateY(-2px); box-shadow: 0 4px 0 var(--black); }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid #2769d9; outline-offset: 4px; }
+  button.on, #next { background: var(--black); color: var(--white); }
+  input { width: 120px; text-align: center; }
+  #clock { display: inline-block; min-width: 3.5em; font-weight: 900; font-size: 20px; }
+
+  main { flex: 1; overflow: auto; padding: 8px 16px 14px; }
+  .bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .tab { font-size: 19px; padding: 7px 22px; }
+  .tab.on { background: var(--black); }
+
+  .chips span { display: inline-block; margin: 2px; padding: 2px 12px; font-size: 16px; border: 2px solid var(--black); border-radius: 30px; color: var(--grey); transition: .3s; }
+  .chips span.on { background: var(--yellow); color: var(--black); font-weight: bold; transform: scale(1.12); margin: 2px 9px; }
+  #progress { max-width: 600px; height: 12px; margin: 6px auto; border: 2px solid var(--black); border-radius: 30px; overflow: hidden; }
+  #progress div { height: 100%; background: var(--blue); transition: width .4s; }
+  #problem { font-size: 34px; font-weight: 900; line-height: 1.3; margin-bottom: 8px; text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 8px; text-underline-offset: 6px; text-decoration-skip-ink: none; }
+  #problem b { color: #2769d9; }
+
+  #stage { position: relative; display: inline-block; padding: 4px 60px 8px; animation: slide .4s; }
+  #arrows { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  #arrows path.line { fill: none; stroke: #e8590c; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; animation: draw .7s ease-out; marker-end: url(#head); }
+  .cell { display: inline-block; min-width: .8em; height: 1.15em; line-height: 1.15em; vertical-align: middle; border-radius: 8px; white-space: nowrap; }
+  .cell.hi { background: var(--yellow); animation: pulse 1s infinite alternate; }
+  .cell.new span { display: inline-block; color: #2769d9; animation: pop .6s; }
+  .cell.cross > span { text-decoration: line-through; color: #aaa; }
+
+  table { border-collapse: separate; border-spacing: 0; padding: 4px 8px; background: var(--white); border: var(--border); border-radius: var(--radius); box-shadow: 0 4px 0 var(--black); font-size: 34px; font-weight: bold; }
+  td { width: 56px; height: 42px; padding: 0; }
+  tr.small td { height: 28px; font-size: 21px; color: #d9480f; }
+  tr.line td { border-top: 4px solid var(--black); }
+
+  .boxes { display: flex; justify-content: center; font-size: 38px; font-weight: bold; }
+  .divisor { padding: 62px 24px 0 0; }
+  .col { width: 140px; }
+  .top { height: 52px; color: #2769d9; }
+  .box { height: 176px; border: var(--border); border-width: 4px 2px; padding: 4px 22px; text-align: right; transition: background .4s; }
+  .col:nth-child(2) .box { border-left-width: 4px; border-radius: var(--radius) 0 0 var(--radius); }
+  .col:last-child .box { border-right-width: 4px; border-radius: 0 var(--radius) var(--radius) 0; }
+  .col:nth-child(2):last-child .box { border-radius: var(--radius); }
+  .box.now { background: #fff5cc; }
+  .box > div { height: 52px; line-height: 52px; }
+  .carry { color: #d9480f; font-style: italic; min-width: 0; }
+  .minus { color: #c62828; border-bottom: 4px solid #c62828; }
+
+  #panel { max-width: 800px; margin: 8px auto 0; padding: 10px; border: var(--border); border-radius: var(--radius); background: var(--light); }
+  #text { font-size: 23px; line-height: 1.4; min-height: 54px; animation: slide .35s; }
+  #answer { font-size: 22px; margin-top: 4px; }
+  #feedback { font-size: 18px; min-height: 22px; margin-top: 4px; color: #c62828; }
+  #feedback.good { color: #2b7a3d; }
+
+  .shake { animation: shake .4s; }
+  .hidden { display: none !important; }
+  .confetti { position: fixed; top: -40px; font-size: 28px; animation: fall 2.5s linear forwards; pointer-events: none; }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes pulse { to { box-shadow: 0 0 0 6px #ffe58a99; } }
+  @keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.6); } 100% { transform: scale(1); } }
+  @keyframes slide { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes shake { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+  @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="https://im.j10education.com/"><span>&pi;</span> Math Interactives</a>
+  <b id="where"></b>
+  <span><button id="timerBtn">Start timer</button> <span id="clock">0:00</span></span>
+  <span><button id="full">Full screen</button> <a class="home" href="https://im.j10education.com/">&larr; Home</a></span>
+</header>
+
+<main>
+  <div class="bar">
+    <button class="tab" data-tab="add">➕ Addition</button>
+    <button class="tab" data-tab="sub">➖ Subtraction</button>
+    <button class="tab" data-tab="mul">✖️ Multiplication</button>
+    <button class="tab" data-tab="div">➗ Division</button>
+  </div>
+  <div class="bar">
+    <span id="levels" class="bar" style="margin:0"></span>
+    <button id="random">🎲 Random</button>
+    <input id="a" type="number">
+    <b id="sign"></b>
+    <input id="b" type="number">
+    <button id="own">Use mine</button>
+    <button id="teach">👩‍🏫 Teach</button>
+    <button id="practice">✏️ Practise</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="progress"><div></div></div>
+  <div id="problem"></div>
+  <div id="stage"></div>
+  <div id="panel">
+    <div id="text"></div>
+    <input id="answer" type="number" placeholder="?">
+    <div id="feedback"></div>
+  </div>
+</main>
+
+<footer>
+  <button id="back">&#9664; Back</button>
+  <button id="again">↺ Start again</button>
+  <button id="reveal">I'm stuck, show me</button>
+  <button id="next"></button>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const rev = n => String(n).split("").reverse().map(Number);   // ones first
+
+// A step = one tiny move. look = arrow before answering, from = where the answer comes from
+function makeList() {
+  const steps = [];
+  const add = (chip, ask, answer, say, hint, extra) =>
+    steps.push({ chip, ask, answer, say, hint, put: {}, hi: [], ...extra });
+
+  // Write a total: all of it at the end, otherwise write the ones and carry the tens
+  function place(total, last, col, row, carryKey) {
+    const s = steps[steps.length - 1];
+    if (last || total < 10) {
+      rev(total).forEach((digit, k) => s.put[row + (col + k)] = digit);
+      s.say += ` Write <b>${total}</b>.`;
+    } else {
+      const ones = total % 10, tens = Math.floor(total / 10);
+      add(2, `<b>WRITE:</b> ${total} has two digits. Which digit do we write down?`, ones,
+        `Write the <b>${ones}</b>.`, `The ones digit of ${total}.`, { put: { [row + col]: ones }, hi: s.hi, from: s.from });
+      add(3, `<b>CARRY:</b> Which digit do we carry to the next column?`, tens,
+        `Carry the <b>${tens}</b>.`, `The digit you did not write.`, { put: { [carryKey]: tens }, hi: [row + col], from: row + col });
+    }
+  }
+  return { steps, add, place };
+}
+
+const PLACE = ["ones", "tens", "hundreds", "thousands", "ten-thousands", "next"];
+
+/* ---------- DIVISION (box method) ---------- */
+function buildDivision(n, d) {
+  const { steps, add } = makeList();
+  const digits = String(n).split("").map(Number);
+  let left = 0;
+  digits.forEach((digit, b) => {
+    const value = left * 10 + digit, q = Math.floor(value / d), p = q * d, r = value - p;
+    const multiples = [];
+    for (let k = d; k <= value + d; k += d) multiples.push(k);
+    const box = { box: b };
+    add(0, `<b>DIVIDE:</b> How many ${d}s fit into ${value}?`, q,
+      q === 0 ? `${d} does not fit into ${value}. Write <b>0</b> on top.` : `${q} groups of ${d} fit. Write <b>${q}</b> on top.`,
+      `Count by ${d}s: ${multiples.join(", ")}. Don't go past ${value}.`,
+      { ...box, put: { ["q" + b]: q }, hi: ["d", "n" + b], look: ["d", "n" + b], from: "n" + b });
+    add(1, `<b>MULTIPLY:</b> What is ${q} × ${d}?`, p, `${q} × ${d} = <b>${p}</b>. Write it under ${value}.`,
+      `${q} groups of ${d}.`, { ...box, put: { ["p" + b]: p }, hi: ["d", "q" + b], look: ["q" + b, "d"], from: "q" + b });
+    add(2, `<b>SUBTRACT:</b> What is ${value} − ${p}?`, r, `${value} − ${p} = <b>${r}</b>. It is smaller than ${d}. ✔`,
+      `Start at ${p} and count up to ${value}.`, { ...box, put: { ["r" + b]: r }, hi: ["n" + b, "p" + b], from: "p" + b });
+    if (b < digits.length - 1) {
+      const next = r * 10 + digits[b + 1];
+      add(3, `<b>BRING UP:</b> Bring up the ${r} to the next box. What number is in that box now?`, next,
+        `The next box now says <b>${next}</b>. Now REPEAT!`, `Put ${r} and then ${digits[b + 1]} side by side.`,
+        { ...box, put: { ["k" + (b + 1)]: r || "" }, hi: ["r" + b, "n" + (b + 1)], look: ["r" + b, "n" + (b + 1)], from: "r" + b, to: "n" + (b + 1) });
+    }
+    left = r;
+  });
+  const q = Math.floor(n / d), r = n % d;
+  add(4, `<b>ANSWER:</b> Read the top numbers. What is the whole number answer?`, q,
+    `${n} ÷ ${d} = <b>${q}${r ? " R " + r : ""}</b> 🎉<br>Check: ${q} × ${d}${r ? " + " + r : ""} = ${n}`,
+    `Read the top from left to right.`, { box: digits.length - 1, hi: digits.map((x, b) => "q" + b) });
+  return steps;
+}
+
+/* ---------- MULTIPLICATION (standard method) ---------- */
+function buildMultiplication(a, b) {
+  const { steps, add, place } = makeList();
+  const top = rev(a), bot = rev(b);
+
+  bot.forEach((m, j) => {
+    const row = "p" + j + "-";
+    let carry = 0;
+    if (j > 0) {
+      const put = {};
+      for (let k = 0; k <= top.length; k++) put["c" + k] = "";   // clear old carries
+      for (let k = 0; k < j; k++) put[row + k] = 0;
+      add(4, `<b>PLACEHOLDER:</b> Now we multiply by ${m}, which really means ${m * 10 ** j}. How many zeros do we write first?`, j,
+        `Write <b>${"0".repeat(j)}</b>. Old carries are cleared.`, `Tens: one zero. Hundreds: two zeros.`,
+        { put, hi: ["b" + j], from: "b" + j });
+    }
+    top.forEach((t, k) => {
+      const prod = m * t, total = prod + carry;
+      add(0, `<b>MULTIPLY:</b> What is ${m} × ${t}?`, prod, `${m} × ${t} = <b>${prod}</b>.`, `${m} groups of ${t}.`,
+        { hi: ["b" + j, "t" + k], look: ["b" + j, "t" + k], from: "t" + k });
+      if (carry) add(1, `<b>ADD THE CARRY:</b> What is ${prod} + ${carry}?`, total, `${prod} + ${carry} = <b>${total}</b>.`,
+        `Count up ${carry} from ${prod}.`, { hi: ["c" + k, "t" + k], look: ["c" + k, "t" + k], from: "t" + k });
+      place(total, k === top.length - 1, k + j, row, "c" + (k + 1));
+      carry = Math.floor(total / 10);
+    });
+  });
+
+  if (bot.length > 1) {
+    const width = String(a * b).length;
+    let carry = 0;
+    for (let col = 0; col < width; col++) {
+      const hi = [], nums = [];
+      bot.forEach((m, j) => {
+        const digits = (m === 0 ? "0".repeat(top.length) : String(a * m)) + "0".repeat(j);
+        if (col < digits.length) { nums.push(Number(digits[digits.length - 1 - col])); hi.push("p" + j + "-" + col); }
+      });
+      if (carry) { nums.push(carry); hi.unshift("x" + col); }
+      const total = nums.reduce((x, y) => x + y, 0);
+      add(5, `<b>ADD THE ROWS:</b> What is ${nums.join(" + ")}?`, total, `${nums.join(" + ")} = <b>${total}</b>.`,
+        `Add one number at a time.`, { hi, look: [hi[0], "s" + col], from: hi[hi.length - 1] });
+      place(total, col === width - 1, col, "s", "x" + (col + 1));
+      carry = Math.floor(total / 10);
+    }
+  }
+
+  add(-1, `<b>ANSWER:</b> What is ${a} × ${b}?`, a * b, `${a} × ${b} = <b>${a * b}</b> 🎉`, `Read the bottom row.`);
+  return steps;
+}
+
+/* ---------- ADDITION (column method) ---------- */
+function buildAddition(a, b) {
+  const { steps, add, place } = makeList();
+  const t = rev(a), u = rev(b), n = Math.max(t.length, u.length);
+  let carry = 0;
+  for (let col = 0; col < n; col++) {
+    const x = t[col] ?? 0, y = u[col] ?? 0, hi = ["t" + col, "b" + col];
+    add(0, `<b>ADD:</b> What is ${x} + ${y}?`, x + y, `${x} + ${y} = <b>${x + y}</b>.`,
+      y === 0 || x === 0 ? `Nothing is there, so it stays the same.` : `Count up ${y} from ${x}.`, { hi, look: hi, from: "t" + col });
+    const total = x + y + carry;
+    if (carry) add(1, `<b>ADD THE CARRY:</b> What is ${x + y} + ${carry}?`, total, `${x + y} + ${carry} = <b>${total}</b>.`,
+      `Count up ${carry} from ${x + y}.`, { hi: ["c" + col, "t" + col], look: ["c" + col, "t" + col], from: "t" + col });
+    place(total, col === n - 1, col, "s", "c" + (col + 1));
+    carry = Math.floor(total / 10);
+  }
+  add(-1, `<b>ANSWER:</b> What is ${a} + ${b}?`, a + b, `${a} + ${b} = <b>${a + b}</b> 🎉`, `Read the bottom row.`);
+  return steps;
+}
+
+/* ---------- SUBTRACTION (regrouping / borrowing) ---------- */
+function buildSubtraction(a, b) {
+  const { steps, add } = makeList();
+  const t = rev(a), u = rev(b), eff = [...t], changed = {};
+  const L = String(a - b).length;
+  const key = c => (changed[c] ? "c" : "t") + c;   // where the current top digit is shown
+  for (let col = 0; col < L; col++) {
+    const has = col < u.length, ub = u[col] ?? 0;
+    if (has) {
+      const e = eff[col];
+      add(0, `<b>CHECK:</b> Can we take ${ub} away from ${e}? Type 1 for YES or 0 for NO.`, e >= ub ? 1 : 0,
+        e >= ub ? `Yes! ${e} is big enough.` : `No! ${e} is smaller than ${ub}. We must REGROUP.`,
+        `Is the top number bigger than (or the same as) the bottom number?`,
+        { hi: [key(col), "b" + col], look: [key(col), "b" + col], from: key(col) });
+      if (e < ub) {
+        let k = col + 1;
+        while (eff[k] === 0) k++;
+        add(1, k === col + 1
+          ? `<b>REGROUP:</b> Borrow from the ${PLACE[k]} column. It has ${eff[k]}. Take away 1. What is left?`
+          : `<b>REGROUP:</b> The ${PLACE[col + 1]} column is 0, so go left to the ${PLACE[k]} column. It has ${eff[k]}. Take away 1. What is left?`,
+          eff[k] - 1, `The ${eff[k]} becomes <b>${eff[k] - 1}</b>.`, `${eff[k]} − 1.`,
+          { put: { ["c" + k]: eff[k] - 1 }, hi: [key(k)], look: [key(col), key(k)], from: key(col), to: "c" + k });
+        eff[k]--; changed[k] = true;
+        for (let j = k - 1; j > col; j--) {
+          add(1, `<b>REGROUP:</b> The ${PLACE[j]} column got 10 (0 + 10), then lends 1 to the right. What is left?`, 9,
+            `10 − 1 = <b>9</b>. The 0 becomes 9.`, `10 − 1.`,
+            { put: { ["c" + j]: 9 }, hi: [key(j)], look: [key(j + 1), key(j)], from: key(j + 1), to: "c" + j });
+          eff[j] = 9; changed[j] = true;
+        }
+        add(1, `<b>REGROUP:</b> Now the ${e} gets 10 more. What is ${e} + 10?`, e + 10,
+          `${e} + 10 = <b>${e + 10}</b>.`, `Add 10 to ${e}.`,
+          { put: { ["c" + col]: e + 10 }, hi: [key(col), key(col + 1)], look: [key(col + 1), key(col)], from: key(col + 1), to: "c" + col });
+        eff[col] += 10; changed[col] = true;
+      }
+    }
+    const cur = eff[col], k2 = key(col);
+    if (has) add(2, `<b>SUBTRACT:</b> What is ${cur} − ${ub}?`, cur - ub, `${cur} − ${ub} = <b>${cur - ub}</b>. Write it below.`,
+      `Count up from ${ub} to ${cur}.`, { put: { ["s" + col]: cur - ub }, hi: [k2, "b" + col], look: [k2, "b" + col], from: k2 });
+    else add(3, `<b>BRING DOWN:</b> Nothing is below the ${cur}. What do we write?`, cur, `The <b>${cur}</b> comes straight down.`,
+      `Nothing to take away, so it stays the same.`, { put: { ["s" + col]: cur }, hi: [k2], from: k2 });
+  }
+  add(-1, `<b>ANSWER:</b> What is ${a} − ${b}?`, a - b, `${a} − ${b} = <b>${a - b}</b> 🎉<br>Check: ${a - b} + ${b} = ${a}`, `Read the bottom row.`);
+  return steps;
+}
+
+/* ---------- The tabs ---------- */
+const countCarries = (a, b) => {
+  const t = rev(a), u = rev(b); let c = 0, n = 0;
+  for (let i = 0; i < Math.max(t.length, u.length); i++) { c = (t[i] ?? 0) + (u[i] ?? 0) + c >= 10 ? 1 : 0; n += c; }
+  return n;
+};
+const simBorrow = (a, b) => {
+  const t = rev(a), u = rev(b); let borrows = 0, zeroChain = false;
+  for (let col = 0; col < t.length; col++) {
+    if (t[col] < (u[col] ?? 0)) {
+      borrows++;
+      let k = col + 1;
+      while (t[k] === 0) { t[k] = 9; k++; zeroChain = true; }
+      t[k]--; t[col] += 10;
+    }
+  }
+  return { borrows, zeroChain };
+};
+
+const TABS = {
+  add: {
+    sign: "+", levels: 4, build: buildAddition, result: (a, b) => a + b,
+    chips: ["Add", "Add the carry", "Write", "Carry"],
+    limits: [1, 99999, 1, 99999], hint: ["Number", "Number"],
+    random(level) {
+      let a, b, c;
+      do {
+        if (level === 1) { a = rand(11, 99); b = rand(11, 99); }
+        else if (level === 2) { a = rand(20, 999); b = rand(20, 999); }
+        else if (level === 3) { a = rand(100, 9999); b = rand(100, 9999); }
+        else { a = rand(1000, 99999); b = rand(100, 9999); }
+        c = countCarries(a, b);
+      } while (level === 1 ? c > 0 : level === 2 ? c < 1 || c > 2 : level === 3 ? c < 2 : c < 3);
+      return [a, b];
+    }
+  },
+  sub: {
+    sign: "−", levels: 4, build: buildSubtraction, result: (a, b) => a - b,
+    chips: ["Check", "Regroup", "Subtract", "Bring down"],
+    limits: [1, 99999, 1, 99999], hint: ["Bigger number", "Smaller number"],
+    random(level) {
+      let a, b, x;
+      do {
+        if (level === 1) { a = rand(20, 99); b = rand(10, a - 1); }
+        else if (level === 2) { a = rand(200, 999); b = rand(100, a - 1); }
+        else if (level === 3) { a = rand(1000, 9999); b = rand(100, a - 1); }
+        else { a = rand(1000, 99999); b = rand(100, a - 1); }
+        x = simBorrow(a, b);
+      } while (level === 1 ? x.borrows > 0
+        : level === 2 ? x.borrows !== 1 || String(a).includes("0")
+        : level === 3 ? x.borrows < 2 || x.zeroChain || String(a).includes("0")
+        : !x.zeroChain);
+      return [a, b];
+    }
+  },
+  div: {
+    sign: "÷", levels: 3, build: buildDivision,
+    result: (a, b) => Math.floor(a / b) + (a % b ? " R " + (a % b) : ""),
+    chips: ["1. Divide", "2. Multiply", "3. Subtract", "4. Bring Up", "5. Repeat"],
+    limits: [1, 99999, 2, 9], hint: ["Number", "2 to 9"],
+    random(level) {
+      while (true) {
+        const d = rand(2, level === 1 ? 4 : 9);
+        const n = level === 1 ? rand(20, 99) : level === 2 ? rand(100, 999) : rand(100, 9999);
+        const s = String(n).split("").map(Number);
+        if (s[0] < d) continue;
+        if (level === 1 && s.some(x => x % d !== 0)) continue;
+        if (level === 2 && n % d !== 0) continue;
+        if (level === 3 && n % d === 0) continue;
+        return [n, d];
+      }
+    }
+  },
+  mul: {
+    sign: "×", levels: 4, build: buildMultiplication, result: (a, b) => a * b,
+    chips: ["Multiply", "Add the carry", "Write", "Carry", "Placeholder 0", "Add the rows"],
+    limits: [1, 9999, 1, 999], hint: ["Top", "Bottom"],
+    random(level) {
+      let a, b;
+      if (level === 1) {
+        b = rand(2, 4);
+        const max = Math.floor(9 / b);
+        a = rand(1, max) * 10 + rand(1, max);
+      } else if (level === 2) {
+        do { a = rand(13, 999); b = rand(3, 9); } while ((a % 10) * b < 10);
+      } else if (level === 3) {
+        a = rand(13, 99); b = rand(12, 99);
+      } else {
+        a = rand(102, 999); b = Math.random() < 0.5 ? rand(12, 99) : rand(102, 999);
+      }
+      return [a, b];
+    }
+  }
+};
+
+let tab = "add", mode = "teach";
+const saved = { add: { level: 1 }, sub: { level: 1 }, mul: { level: 1 }, div: { level: 1 } };   // each tab remembers its place
+const now = () => saved[tab];
+
+function start(a, b) {
+  Object.assign(now(), { A: a, B: b, steps: TABS[tab].build(a, b), i: 0, done: false, tries: 0 });
+  draw();
+}
+const randomQuestion = () => start(...TABS[tab].random(now().level));
+
+/* ---------- Drawing ---------- */
+function draw() {
+  const g = now(), t = TABS[tab], s = g.steps[g.i];
+  const finished = g.done && g.i === g.steps.length - 1;
+  const cells = {};
+  g.steps.forEach((step, k) => { if (k < g.i || (k === g.i && g.done)) Object.assign(cells, step.put); });
+
+  const cell = (key, value = cells[key], extra = "") => {
+    const mark = (s.hi.includes(key) && !finished ? " hi" : "") + (g.done && key in s.put ? " new" : "");
+    return `<span class="cell${mark} ${extra}" data-k="${key}"><span>${value ?? ""}</span></span>`;
+  };
+
+  let html = "";
+  if (tab === "div") {
+    const digits = String(g.A).split("");
+    html = `<div class="boxes"><div class="divisor">${cell("d", g.B)}</div>` + digits.map((digit, b) => `
+      <div class="col">
+        <div class="top">${cell("q" + b)}</div>
+        <div class="box ${s.box === b ? "now" : ""}">
+          <div>${cell("n" + b, cell("k" + b, undefined, "carry") + digit)}</div>
+          <div><span class="${("p" + b) in cells ? "minus" : ""}">${("p" + b) in cells ? "− " : ""}${cell("p" + b)}</span></div>
+          <div>${cell("r" + b)}</div>
+        </div>
+      </div>`).join("") + "</div>";
+  } else {
+    const top = rev(g.A), bot = rev(g.B), mul = tab === "mul";
+    const width = Math.max(String(t.result(g.A, g.B)).length, top.length + (mul ? bot.length - 1 : 0), bot.length) + 1;
+    const hasC = col => cells["c" + col] !== undefined && cells["c" + col] !== "";
+    const row = (prefix, values, cls = "", sign = "", cross = false) => {
+      let out = `<tr class="${cls}">`;
+      for (let col = width - 1; col >= 0; col--)
+        out += `<td>${col === width - 1 && sign ? sign : cell(prefix + col, values ? values[col] ?? "" : cells[prefix + col], cross && hasC(col) ? "cross" : "")}</td>`;
+      return out + "</tr>";
+    };
+    html = mul
+      ? "<table>" + row("c", null, "small") + row("t", top) + row("b", bot, "", "×") +
+        bot.map((m, j) => row("p" + j + "-", null, j ? "" : "line", j && j === bot.length - 1 ? "+" : "")).join("") +
+        (bot.length > 1 ? row("x", null, "small line") + row("s") : "") + "</table>"
+      : "<table>" + row("c", null, "small") + row("t", top, "", "", tab === "sub") +
+        row("b", bot, "", tab === "add" ? "+" : "−") + row("s", null, "line") + "</table>";
+  }
+  $("stage").innerHTML = html + `<svg id="arrows"><defs><marker id="head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e8590c"/></marker></defs></svg>`;
+
+  const result = t.result(g.A, g.B);
+  $("problem").innerHTML = `${g.A} ${t.sign} ${g.B} = <b>${finished ? result : "?"}</b>`;
+  $("where").textContent = `Step ${g.i + 1} of ${g.steps.length}`;
+  [...$("chips").children].forEach((c, k) =>
+    c.classList.toggle("on", k === s.chip || (tab === "div" && k === 4 && s.chip === 0 && s.box > 0)));
+  $("progress").firstChild.style.width = 100 * (g.i + (g.done ? 1 : 0)) / g.steps.length + "%";
+
+  $("text").innerHTML = g.done ? s.say : s.ask;
+  $("text").style.animation = "none"; $("text").offsetWidth; $("text").style.animation = "";
+  const typing = mode === "practice" && !g.done;
+  $("answer").classList.toggle("hidden", !typing);
+  $("reveal").classList.toggle("hidden", !(typing && g.tries >= 2));
+  $("next").textContent = typing ? "Check ✔" : !g.done ? "Show answer 👀" : "Next ▶";
+  $("next").classList.toggle("hidden", finished);
+  $("feedback").textContent = "";
+  $("feedback").className = "";
+  $("answer").value = "";
+  if (typing) $("answer").focus({ preventScroll: true });
+  drawArrow();
+}
+
+// curved arrow between two numbers
+function drawArrow() {
+  const g = now(), s = g.steps[g.i], svg = $("arrows");
+  svg.querySelectorAll(".line").forEach(x => x.remove());
+  const target = s.to || Object.keys(s.put).find(k => s.put[k] !== "");
+  const pair = g.done ? [s.from, target] : s.look;
+  if (!pair || !pair[0] || !pair[1]) return;
+  const base = $("stage").getBoundingClientRect();
+  if (pair.some(key => !svg.parentNode.querySelector(`[data-k="${key}"]`))) return;
+  const [p, q] = pair.map(key => {
+    const e = svg.parentNode.querySelector(`[data-k="${key}"]`).getBoundingClientRect();
+    return { x: e.left + e.width / 2 - base.left, y: e.top + e.height / 2 - base.top };
+  });
+  const dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy) || 1;
+  const bend = Math.max(80, len * 0.25);   // wide curve so short arrows still show
+  const c = { x: (p.x + q.x) / 2 - dy / len * bend, y: (p.y + q.y) / 2 + dx / len * bend };
+  const edge = from => {   // start and stop just outside the number
+    const l = Math.hypot(c.x - from.x, c.y - from.y);
+    return `${from.x + (c.x - from.x) / l * 24} ${from.y + (c.y - from.y) / l * 24}`;
+  };
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("class", "line");
+  path.setAttribute("pathLength", "1");
+  path.setAttribute("d", `M${edge(p)} Q${c.x} ${c.y} ${edge(q)}`);
+  svg.appendChild(path);
+}
+
+/* ---------- Buttons ---------- */
+function confetti() {
+  for (let k = 0; k < 40; k++) {
+    const e = document.createElement("div");
+    e.className = "confetti";
+    e.textContent = ["🎉", "⭐", "🎈", "✨"][k % 4];
+    e.style.left = rand(0, 96) + "vw";
+    e.style.animationDelay = Math.random() + "s";
+    document.body.appendChild(e);
+    setTimeout(() => e.remove(), 4000);
+  }
+}
+
+function complete() {
+  const g = now();
+  g.done = true; draw();
+  if (g.i === g.steps.length - 1) confetti();
+}
+
+function main() {
+  const g = now();
+  if (g.done) {
+    if (g.i < g.steps.length - 1) { g.i++; g.done = false; g.tries = 0; draw(); }
+  } else if (mode === "teach") {
+    complete();
+  } else if ($("answer").value === "") {
+    $("feedback").textContent = "Type a number first.";
+  } else if (Number($("answer").value) === g.steps[g.i].answer) {
+    complete();
+    $("feedback").textContent = "✅ Correct!";
+    $("feedback").className = "good";
+  } else {
+    g.tries++; draw();
+    $("feedback").textContent = "Not yet. Hint: " + g.steps[g.i].hint;
+    $("panel").classList.remove("shake"); $("panel").offsetWidth; $("panel").classList.add("shake");
+  }
+}
+
+function back() {
+  const g = now();
+  if (g.done) g.done = false;
+  else if (g.i > 0) { g.i--; g.done = true; }
+  g.tries = 0; draw();
+}
+
+function highlight() {
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
+  document.querySelectorAll(".level").forEach(x => x.classList.toggle("on", Number(x.textContent.slice(1)) === now().level));
+  $("teach").classList.toggle("on", mode === "teach");
+  $("practice").classList.toggle("on", mode === "practice");
+}
+
+function openTab(name) {
+  tab = name;
+  const t = TABS[tab];
+  $("sign").textContent = t.sign;
+  $("a").placeholder = t.hint[0];
+  $("b").placeholder = t.hint[1];
+  $("a").value = $("b").value = "";
+  $("chips").innerHTML = t.chips.map(c => `<span>${c}</span>`).join("");
+  $("levels").innerHTML = "";
+  for (let n = 1; n <= t.levels; n++) {
+    const btn = document.createElement("button");
+    btn.className = "level";
+    btn.textContent = "L" + n;
+    btn.onclick = () => { now().level = n; highlight(); randomQuestion(); };
+    $("levels").appendChild(btn);
+  }
+  highlight();
+  $("stage").style.animation = "none"; $("stage").offsetWidth; $("stage").style.animation = "";
+  now().steps ? draw() : randomQuestion();
+}
+
+document.querySelectorAll(".tab").forEach(x => x.onclick = () => openTab(x.dataset.tab));
+["teach", "practice"].forEach(m => $(m).onclick = () => { mode = m; highlight(); draw(); });
+$("next").onclick = main;
+$("back").onclick = back;
+$("reveal").onclick = complete;
+$("again").onclick = () => start(now().A, now().B);
+$("random").onclick = randomQuestion;
+$("own").onclick = () => {
+  const a = Number($("a").value), b = Number($("b").value), [a1, a2, b1, b2] = TABS[tab].limits;
+  if (!Number.isInteger(a) || !Number.isInteger(b) || a < a1 || a > a2 || b < b1 || b > b2) {
+    alert(`First number: ${a1} to ${a2}. Second number: ${b1} to ${b2}.`);
+    return;
+  }
+  if (tab === "sub" && b > a) { alert("The top number must be the bigger one."); return; }
+  start(a, b);
+};
+
+/* ---------- Timer and full screen ---------- */
+let secs = 0, tick = null;
+$("timerBtn").onclick = () => {
+  if (tick) { clearInterval(tick); tick = null; $("timerBtn").textContent = "Start timer"; return; }
+  $("timerBtn").textContent = "Pause";
+  tick = setInterval(() => {
+    secs++;
+    $("clock").textContent = Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0");
+  }, 1000);
+};
+$("full").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+
+// Keyboard and presentation clicker: → or Page Down = next, ← or Page Up = back
+document.addEventListener("keydown", e => {
+  const typingBox = e.target.tagName === "INPUT";
+  if (e.key === "Enter" && e.target.id === "answer") { e.preventDefault(); main(); }
+  else if (e.key === "PageDown" || (e.key === "ArrowRight" && !typingBox)) { e.preventDefault(); main(); }
+  else if (e.key === "PageUp" || (e.key === "ArrowLeft" && !typingBox)) { e.preventDefault(); back(); }
+});
+// redraw the arrow after the screen changes size or an animation ends
+window.addEventListener("resize", drawArrow);
+$("stage").addEventListener("animationend", e => { if (e.target.id === "stage") drawArrow(); });
+
+openTab("add");
+</script>
+</body>
+</html>
