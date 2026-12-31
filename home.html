@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>Math Interactives | Learning Through Exploration</title>
+
+<style>
+:root {
+  --black: #171717;
+  --white: #ffffff;
+  --grey: #686868;
+  --light: #f7f7f4;
+  --yellow: #ffe58a;
+  --blue: #b9ddff;
+  --green: #bce8c5;
+  --orange: #ffc99f;
+  --purple: #d9c7ff;
+  --border: 2.5px solid var(--black);
+  --radius: 20px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--black);
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  line-height: 1.5;
+}
+
+a {
+  color: inherit;
+}
+
+button, input {
+  font: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 4px solid #2769d9;
+  outline-offset: 4px;
+}
+
+.container {
+  width: min(1120px, calc(100% - 36px));
+  margin: 0 auto;
+}
+
+/* HEADER */
+
+header {
+  border-bottom: 2px solid var(--black);
+  background: white;
+}
+
+.header-inner {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 21px;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.logo-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: var(--yellow);
+  border: var(--border);
+  border-radius: 12px;
+  font-size: 23px;
+  transform: rotate(-4deg);
+}
+
+.home-link {
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* HERO */
+
+.hero {
+  padding: 65px 0 45px;
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-block;
+  padding: 6px 14px;
+  background: var(--yellow);
+  border: 2px solid var(--black);
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+
+.hero h1 {
+  margin: 20px 0 10px;
+  font-size: clamp(38px, 7vw, 66px);
+  line-height: 1.08;
+  letter-spacing: -2px;
+  font-weight: 1000;
+}
+
+.hero h1 span {
+  text-decoration: underline;
+  text-decoration-color: var(--yellow);
+  text-decoration-thickness: 9px;
+  text-underline-offset: 5px;
+}
+
+.hero p {
+  max-width: 590px;
+  margin: 20px auto 0;
+  color: var(--grey);
+  font-size: 17px;
+}
+
+/* SEARCH AND FILTERS */
+
+.tools {
+  padding: 25px 0 30px;
+}
+
+.search-row {
+  display: flex;
+  gap: 12px;
+  max-width: 850px;
+  margin: 0 auto 22px;
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1;
+}
+
+.search-icon {
+  position: absolute;
+  left: 17px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 21px;
+  pointer-events: none;
+}
+
+#searchInput {
+  width: 100%;
+  height: 55px;
+  padding: 0 18px 0 49px;
+  border: var(--border);
+  border-radius: 14px;
+  font-size: 16px;
+  background: white;
+}
+
+.surprise-btn {
+  min-height: 55px;
+  padding: 0 20px;
+  background: var(--black);
+  color: white;
+  border: 2px solid var(--black);
+  border-radius: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform .18s, box-shadow .18s;
+}
+
+.surprise-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 #bdbdbd;
+}
+
+.filter-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: 9px 20px;
+  border: 2px solid var(--black);
+  border-radius: 30px;
+  background: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background .18s, color .18s;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+  background: var(--black);
+  color: white;
+}
+
+/* ACTIVITIES */
+
+.activities {
+  padding: 22px 0 75px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.section-heading h2 {
+  font-size: 25px;
+  margin: 0;
+  font-weight: 900;
+}
+
+#resultCount {
+  font-size: 13px;
+  color: var(--grey);
+  font-weight: bold;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+/* ACTIVITY CARD */
+
+.card {
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: var(--black);
+  border: 2.5px solid var(--black);
+  border-radius: var(--radius);
+  background: white;
+  box-shadow: 0 4px 0 var(--black);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+a.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 0 var(--black);
+}
+
+.card-art {
+  height: 174px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  border-bottom: 2.5px solid var(--black);
+  overflow: hidden;
+}
+
+.card-art svg {
+  width: 175px;
+  height: 140px;
+  overflow: visible;
+}
+
+.card-body {
+  padding: 18px 19px 17px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.category {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #555;
+}
+
+.new-badge {
+  background: var(--yellow);
+  border: 1.5px solid var(--black);
+  border-radius: 20px;
+  padding: 3px 9px;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.card h3 {
+  margin: 0 0 7px;
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 900;
+}
+
+.card p {
+  margin: 0;
+  color: #626262;
+  font-size: 14px;
+  flex: 1;
+}
+
+.card-bottom {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1.5px solid #e7e7e7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.card-arrow {
+  width: 31px;
+  height: 31px;
+  border: 2px solid var(--black);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+}
+
+.card.pending {
+  cursor: default;
+  background: #fafafa;
+}
+
+.pending .card-bottom {
+  color: #777;
+}
+
+.pending .card-arrow {
+  border-style: dashed;
+}
+
+/* COLOURS */
+
+.yellow { background: #fff0b7; }
+.blue { background: #d7ebff; }
+.green { background: #d8f2dd; }
+.orange { background: #ffe0c6; }
+.purple { background: #e9deff; }
+
+/* EMPTY STATE */
+
+.empty-state {
+  display: none;
+  padding: 55px 20px;
+  text-align: center;
+  border: 2px dashed #aaa;
+  border-radius: var(--radius);
+  margin-top: 15px;
+}
+
+.empty-state .empty-icon {
+  font-size: 45px;
+}
+
+.empty-state h3 {
+  margin: 10px 0 5px;
+  font-size: 22px;
+}
+
+.empty-state p {
+  margin: 0;
+  color: var(--grey);
+}
+
+/* FOOTER */
+
+footer {
+  border-top: 2.5px solid var(--black);
+  background: var(--light);
+  padding: 32px 0;
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.footer-title {
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.footer-sub {
+  color: var(--grey);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.footer-link {
+  font-weight: bold;
+  text-underline-offset: 4px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .container {
+    width: calc(100% - 28px);
+  }
+
+  .header-inner {
+    min-height: 65px;
+  }
+
+  .logo {
+    font-size: 17px;
+  }
+
+  .logo-icon {
+    width: 35px;
+    height: 35px;
+  }
+
+  .home-link {
+    font-size: 12px;
+  }
+
+  .hero {
+    padding: 45px 0 25px;
+  }
+
+  .hero h1 {
+    letter-spacing: -1.5px;
+  }
+
+  .hero p {
+    font-size: 15px;
+  }
+
+  .search-row {
+    flex-direction: column;
+  }
+
+  .surprise-btn {
+    width: 100%;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .card-art {
+    height: 155px;
+  }
+
+  .card-art svg {
+    height: 130px;
+  }
+
+  .section-heading h2 {
+    font-size: 21px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="container header-inner">
+    <a class="logo" href="PASTE_GOOGLE_SITE_LINK_HERE">
+      <span class="logo-icon">π</span>
+      <span>Math Interactives</span>
+    </a>
+
+    <a class="home-link" href="PASTE_GOOGLE_SITE_LINK_HERE">
+      ← School Home
+    </a>
+  </div>
+</header>
+
+<main>
+
+  <section class="hero container">
+    <span class="eyebrow">Explore · Practise · Learn</span>
+    <h1>Math is better<br>when you <span>interact!</span></h1>
+    <p>
+      Welcome to our Math Interactives library.
+      Choose an activity, explore mathematical ideas
+      and learn by doing!
+    </p>
+  </section>
+
+  <section class="tools container" aria-label="Activity search and filters">
+
+    <div class="search-row">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Search activities... e.g. angles, ratio"
+          aria-label="Search math activities"
+        >
+      </div>
+
+      <button class="surprise-btn" id="surpriseBtn" type="button">
+        ✨ Surprise me!
+      </button>
+    </div>
+
+    <div class="filter-row" id="filterButtons" aria-label="Filter by category">
+      <!-- Filter buttons are generated automatically. -->
+    </div>
+
+  </section>
+
+  <section class="activities container">
+
+    <div class="section-heading">
+      <h2>Explore Activities</h2>
+      <span id="resultCount" aria-live="polite"></span>
+    </div>
+
+    <div class="grid" id="activityGrid">
+      <!-- Activity cards are generated automatically. -->
+    </div>
+
+    <div class="empty-state" id="emptyState" aria-live="polite">
+      <div class="empty-icon">🔎</div>
+      <h3>No activities found!</h3>
+      <p>Try another search or choose a different category.</p>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <div>
+      <div class="footer-title">Math Interactives π</div>
+      <div class="footer-sub">Learning mathematics one click at a time.</div>
+    </div>
+
+    <a class="footer-link" href="PASTE_GOOGLE_SITE_LINK_HERE">
+      Back to School Home →
+    </a>
+  </div>
+</footer>
+
+<script>
+
+/* =====================================================
+   YOUR ACTIVITY LIST
+
+   ADD NEW ACTIVITIES HERE.
+
+   Copy one complete line, paste it below, and change:
+   title, description, group, link, colour and picture.
+
+   Groups: Number, Ratio, Geometry
+   Colours: yellow, blue, green, orange, purple
+
+   isNew: true adds a NEW badge.
+   isNew: false hides the badge.
+
+   IMPORTANT:
+   Replace PASTE_LINK_HERE with the published URL
+   of your activity when it is ready.
+===================================================== */
+
+const activities = [
+
+  {
+    title: "Division Box Method",
+    description: "Explore long division step by step using the box method.",
+    group: "Number",
+    link: "https://school.j10education.com/interactives/math/ALM",
+    colour: "yellow",
+    picture: "division",
+    isNew: false
+  },
+
+  {
+    title: "Ratio",
+    description: "Understand ratios, compare quantities and solve problems.",
+    group: "Ratio",
+    link: "PASTE_LINK_HERE",
+    colour: "blue",
+    picture: "ratio",
+    isNew: false
+  },
+
+  {
+    title: "Ratio Teacher Lab",
+    description: "An interactive teaching space to demonstrate ratio concepts.",
+    group: "Ratio",
+    link: "PASTE_LINK_HERE",
+    colour: "purple",
+    picture: "lab",
+    isNew: false
+  },
+
+  {
+    title: "Translation",
+    description: "Move shapes across a coordinate grid without changing their size or shape.",
+    group: "Geometry",
+    link: "PASTE_LINK_HERE",
+    colour: "green",
+    picture: "translation",
+    isNew: false
+  },
+
+  {
+    title: "Cartesian Plane (First Quadrant)",
+    description: "Plot points and explore coordinates in the first quadrant.",
+    group: "Geometry",
+    link: "PASTE_LINK_HERE",
+    colour: "orange",
+    picture: "coordinates",
+    isNew: false
+  },
+
+  {
+    title: "Measure Angles",
+    description: "Use a virtual protractor to measure and explore angles.",
+    group: "Geometry",
+    link: "PASTE_LINK_HERE",
+    colour: "purple",
+    picture: "angles",
+    isNew: false
+  },
+
+  {
+    title: "Solve Math",
+    description: "Practise solving mathematical problems and build confidence.",
+    group: "Number",
+    link: "PASTE_LINK_HERE",
+    colour: "yellow",
+    picture: "solve",
+    isNew: false
+  },
+
+  {
+    title: "Addition Mental Math",
+    description: "Improve your mental addition skills with quick calculations.",
+    group: "Number",
+    link: "PASTE_LINK_HERE",
+    colour: "blue",
+    picture: "addition",
+    isNew: false
+  }
+
+];
+
+/* =====================================================
+   END OF ACTIVITY LIST
+   You normally do not need to change anything below.
+===================================================== */
+
+
+/* HAND-DRAWN STYLE SVG ILLUSTRATIONS */
+
+function illustration(type) {
+
+  const start = `
+    <svg viewBox="0 0 180 140"
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none" stroke="#171717"
+      stroke-width="3.2" stroke-linecap="round"
+      stroke-linejoin="round" aria-hidden="true">
+  `;
+
+  const end = `</svg>`;
+
+  const drawings = {
+
+    division: `
+      <rect x="35" y="28" width="110" height="83" rx="8" fill="#fff" transform="rotate(-2 35 28)"/>
+      <path d="M90 28 L90 111 M35 70 L145 70"/>
+      <text x="61" y="57" font-size="22" fill="#171717" stroke="none" font-weight="bold">4</text>
+      <text x="112" y="57" font-size="22" fill="#171717" stroke="none" font-weight="bold">8</text>
+      <text x="60" y="99" font-size="22" fill="#171717" stroke="none" font-weight="bold">2</text>
+      <path d="M23 22 L30 15 M150 115 L158 122" stroke-width="4"/>
+    `,
+
+    ratio: `
+      <rect x="27" y="35" width="57" height="65" rx="8" fill="#ffe58a"/>
+      <rect x="96" y="35" width="57" height="65" rx="8" fill="#b9ddff"/>
+      <circle cx="43" cy="53" r="7" fill="#171717"/>
+      <circle cx="68" cy="53" r="7" fill="#171717"/>
+      <circle cx="43" cy="80" r="7" fill="#171717"/>
+      <circle cx="112" cy="53" r="7" fill="#171717"/>
+      <circle cx="137" cy="53" r="7" fill="#171717"/>
+      <circle cx="112" cy="80" r="7" fill="#171717"/>
+      <circle cx="137" cy="80" r="7" fill="#171717"/>
+      <path d="M85 66 L95 66"/>
+      <text x="53" y="121" font-size="16" fill="#171717" stroke="none" font-weight="bold">2 : 3</text>
+    `,
+
+    lab: `
+      <path d="M70 20 L110 20 L110 30 L102 30 L102 54 L132 102 Q137 114 122 117 L57 117 Q43 113 49 101 L78 54 L78 30 L70 30 Z" fill="#fff"/>
+      <path d="M60 91 Q87 78 122 91 L132 106 Q136 116 120 117 L58 117 Q43 113 51 101 Z" fill="#d9c7ff"/>
+      <circle cx="77" cy="93" r="5" fill="#171717"/>
+      <circle cx="99" cy="104" r="4" fill="#171717"/>
+      <path d="M88 80 L88 88 M120 27 L133 15 M48 32 L35 20"/>
+      <path d="M90 6 L94 15 L104 17 L96 24 L98 34 L90 29 L82 34 L84 24 L76 17 L86 15 Z" fill="#ffe58a"/>
+    `,
+
+    translation: `
+      <path d="M25 24 V116 M25 116 H155" stroke-width="2"/>
+      <path d="M48 92 L69 48 L105 75 L84 119 Z" fill="#bce8c5"/>
+      <path d="M92 58 L113 14 L149 41 L128 85 Z" fill="#ffe58a" stroke-dasharray="5 5"/>
+      <path d="M74 35 L111 35 M105 28 L112 35 L105 42" stroke="#171717"/>
+      <path d="M45 92 L66 48 L102 75 L81 119 Z" stroke-width="2"/>
+    `,
+
+    coordinates: `
+      <path d="M34 14 V119 H154" stroke-width="3"/>
+      <path d="M55 14 V119 M76 14 V119 M97 14 V119 M118 14 V119 M139 14 V119" stroke="#777" stroke-width="1.4" stroke-dasharray="3 4"/>
+      <path d="M34 98 H154 M34 77 H154 M34 56 H154 M34 35 H154" stroke="#777" stroke-width="1.4" stroke-dasharray="3 4"/>
+      <path d="M118 35 L139 56 L97 77 Z" fill="#ffc99f"/>
+      <circle cx="118" cy="35" r="5" fill="#171717"/>
+      <circle cx="139" cy="56" r="5" fill="#171717"/>
+      <circle cx="97" cy="77" r="5" fill="#171717"/>
+    `,
+
+    angles: `
+      <path d="M35 108 L143 108 M35 108 L102 25" stroke-width="5"/>
+      <path d="M65 108 A30 30 0 0 0 54 85" stroke="#e99a2e" stroke-width="5"/>
+      <path d="M35 108 Q90 20 145 108" stroke="#171717" stroke-width="2.5"/>
+      <path d="M52 88 L49 83 M65 68 L61 64 M81 52 L77 48 M101 38 L97 35 M120 38 L123 33" stroke-width="2"/>
+      <text x="71" y="98" font-size="17" fill="#171717" stroke="none" font-weight="bold">60°</text>
+      <circle cx="35" cy="108" r="5" fill="#171717"/>
+    `,
+
+    solve: `
+      <rect x="37" y="20" width="106" height="100" rx="12" fill="#fff"/>
+      <path d="M52 47 H128 M52 67 H128 M52 87 H128"/>
+      <text x="63" y="41" font-size="19" fill="#171717" stroke="none" font-weight="bold">24 + 18</text>
+      <text x="62" y="62" font-size="17" fill="#171717" stroke="none" font-weight="bold">= 42</text>
+      <circle cx="126" cy="103" r="11" fill="#bce8c5"/>
+      <path d="M121 103 L125 107 L132 98"/>
+    `,
+
+    addition: `
+      <rect x="29" y="29" width="54" height="54" rx="9" fill="#fff"/>
+      <rect x="97" y="29" width="54" height="54" rx="9" fill="#fff"/>
+      <text x="42" y="67" font-size="35" fill="#171717" stroke="none" font-weight="bold">8</text>
+      <text x="111" y="67" font-size="35" fill="#171717" stroke="none" font-weight="bold">7</text>
+      <path d="M85 56 H94"/>
+      <text x="70" y="118" font-size="27" fill="#171717" stroke="none" font-weight="bold">= 15</text>
+      <path d="M32 17 L38 10 M146 15 L151 8 M20 105 L26 98" stroke-width="3"/>
+    `
+
+  };
+
+  return start + (drawings[type] || drawings.solve) + end;
+}
+
+
+/* GENERATE CATEGORY FILTERS */
+
+const grid = document.getElementById("activityGrid");
+const filterArea = document.getElementById("filterButtons");
+const searchInput = document.getElementById("searchInput");
+const emptyState = document.getElementById("emptyState");
+const resultCount = document.getElementById("resultCount");
+
+let activeFilter = "All";
+
+const groups = [
+  "All",
+  ...new Set(activities.map(activity => activity.group))
+];
+
+groups.forEach(group => {
+
+  const button = document.createElement("button");
+
+  button.type = "button";
+  button.className = "filter-btn" + (group === "All" ? " active" : "");
+  button.textContent = group;
+  button.setAttribute("aria-pressed", group === "All" ? "true" : "false");
+
+  button.addEventListener("click", () => {
+    activeFilter = group;
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      const selected = btn.textContent === group;
+      btn.classList.toggle("active", selected);
+      btn.setAttribute("aria-pressed", String(selected));
+    });
+
+    renderActivities();
+  });
+
+  filterArea.appendChild(button);
+
+});
+
+
+/* CREATE ACTIVITY CARDS */
+
+function renderActivities() {
+
+  const query = searchInput.value.trim().toLowerCase();
+
+  const filtered = activities.filter(activity => {
+
+    const matchesGroup =
+      activeFilter === "All" || activity.group === activeFilter;
+
+    const searchable =
+      `${activity.title} ${activity.description} ${activity.group}`.toLowerCase();
+
+    return matchesGroup && searchable.includes(query);
+
+  });
+
+  grid.innerHTML = "";
+
+  filtered.forEach(activity => {
+
+    const hasLink =
+      activity.link &&
+      activity.link.trim() !== "" &&
+      activity.link !== "PASTE_LINK_HERE";
+
+    const card = document.createElement(hasLink ? "a" : "div");
+
+    card.className = "card" + (hasLink ? "" : " pending");
+
+    if (hasLink) {
+      card.href = activity.link;
+      card.setAttribute("aria-label", `Open ${activity.title}`);
+    }
+
+    const art = document.createElement("div");
+    art.className = `card-art ${activity.colour}`;
+    art.innerHTML = illustration(activity.picture);
+
+    const body = document.createElement("div");
+    body.className = "card-body";
+
+    const top = document.createElement("div");
+    top.className = "card-top";
+
+    const category = document.createElement("span");
+    category.className = "category";
+    category.textContent = activity.group;
+
+    top.appendChild(category);
+
+    if (activity.isNew === true) {
+      const badge = document.createElement("span");
+      badge.className = "new-badge";
+      badge.textContent = "NEW";
+      top.appendChild(badge);
+    }
+
+    const title = document.createElement("h3");
+    title.textContent = activity.title;
+
+    const description = document.createElement("p");
+    description.textContent = activity.description;
+
+    const bottom = document.createElement("div");
+    bottom.className = "card-bottom";
+
+    const action = document.createElement("span");
+    action.textContent = hasLink ? "Start activity" : "Coming soon";
+
+    const arrow = document.createElement("span");
+    arrow.className = "card-arrow";
+    arrow.textContent = hasLink ? "→" : "…";
+    arrow.setAttribute("aria-hidden", "true");
+
+    bottom.appendChild(action);
+    bottom.appendChild(arrow);
+
+    body.appendChild(top);
+    body.appendChild(title);
+    body.appendChild(description);
+    body.appendChild(bottom);
+
+    card.appendChild(art);
+    card.appendChild(body);
+
+    grid.appendChild(card);
+
+  });
+
+  resultCount.textContent =
+    `${filtered.length} ${filtered.length === 1 ? "activity" : "activities"}`;
+
+  emptyState.style.display = filtered.length === 0 ? "block" : "none";
+}
+
+
+/* SEARCH */
+
+searchInput.addEventListener("input", renderActivities);
+
+
+/* SURPRISE ME */
+
+document.getElementById("surpriseBtn").addEventListener("click", () => {
+
+  const query = searchInput.value.trim().toLowerCase();
+
+  const available = activities.filter(activity => {
+
+    const hasLink =
+      activity.link &&
+      activity.link.trim() !== "" &&
+      activity.link !== "PASTE_LINK_HERE";
+
+    const matchesGroup =
+      activeFilter === "All" || activity.group === activeFilter;
+
+    const searchable =
+      `${activity.title} ${activity.description} ${activity.group}`.toLowerCase();
+
+    return hasLink && matchesGroup && searchable.includes(query);
+
+  });
+
+  if (available.length === 0) {
+    alert("No activities with published links are available in this selection yet. Add an activity link and try again!");
+    return;
+  }
+
+  const chosen = available[Math.floor(Math.random() * available.length)];
+
+  // Navigate in the SAME tab.
+  window.location.href = chosen.link;
+
+});
+
+
+/* INITIAL DISPLAY */
+
+renderActivities();
+
+</script>
+
+</body>
+</html>
