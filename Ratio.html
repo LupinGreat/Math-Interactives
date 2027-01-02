@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ratio Lab | Math Interactives</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff7e8; --paper:#fff; --ink:#1f2547; --mute:#6b7194;
+  --red:#ef476f; --yel:#ffc22e; --blu:#2f80ed; --grn:#10b981; --pur:#7c5cff; --org:#ff8a3d;
+  --acc:#ef476f;
+  --shadow:0 .2rem 0 rgba(31,37,71,.10),0 .7rem 1.4rem rgba(31,37,71,.09);
+  --head:'Fredoka','Baloo 2','Trebuchet MS',system-ui,sans-serif;
+  --body:'Nunito','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:max(9px,min(1.25vw,2.22vh))}
+body{font-family:var(--body);font-weight:700;color:var(--ink);background:var(--bg);height:100vh;overflow:hidden;font-size:1.05rem;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(circle at 92% 8%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 38%),
+   radial-gradient(circle at 4% 96%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 40%),
+   radial-gradient(rgba(31,37,71,.07) .12rem,transparent .13rem) 0 0/1.6rem 1.6rem;
+  transition:background .4s}
+button{font-family:inherit;color:inherit}
+#app{position:relative;z-index:1;height:100vh;display:grid;grid-template-rows:auto 1fr auto}
+
+/* ---------- header ---------- */
+#top{display:flex;align-items:center;gap:.8rem;padding:.55rem 1.2rem;background:rgba(255,255,255,.82);backdrop-filter:blur(6px);border-bottom:.15rem solid rgba(31,37,71,.08);position:relative;z-index:50}
+.logo{font-family:var(--head);font-weight:700;font-size:1.5rem;display:flex;align-items:center;gap:.4rem;cursor:pointer;white-space:nowrap}
+.logo span{background:var(--acc);color:#fff;border-radius:.6rem;padding:.05rem .45rem;transition:background .3s}
+#tabs{display:flex;gap:.35rem;flex:1;justify-content:center;flex-wrap:nowrap}
+.ltab{border:.15rem solid transparent;background:#fff;border-radius:999px;padding:.25rem .65rem;font-weight:800;font-size:.9rem;white-space:nowrap;cursor:pointer;box-shadow:0 .12rem 0 rgba(31,37,71,.12);display:flex;gap:.35rem;align-items:center;transition:.15s}
+.ltab b{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--c);color:#fff;font-family:var(--head)}
+.ltab:hover{transform:translateY(-.1rem)}
+.ltab.on{background:var(--c);color:#fff;border-color:var(--ink)}
+.ltab.on b{background:#fff;color:var(--c)}
+.ltab em{font-style:normal}
+#tools{display:flex;gap:.35rem}
+.tool{border:0;background:#fff;border-radius:.8rem;padding:.3rem .6rem;font-size:1.25rem;font-weight:800;cursor:pointer;box-shadow:0 .12rem 0 rgba(31,37,71,.14)}
+.tool.on{background:var(--ink);color:#fff}
+
+/* ---------- stage ---------- */
+#stage{min-height:0;overflow:auto;padding:1rem 2.2rem .6rem}
+.slide{max-width:82rem;margin:0 auto;animation:rise .45s both}
+.shead{display:flex;align-items:center;gap:1rem;margin-bottom:.9rem;flex-wrap:wrap}
+.shead h1{font-family:var(--head);font-weight:600;font-size:2.15rem;line-height:1.1}
+.pill{display:inline-block;padding:.2rem .8rem;border-radius:999px;font-weight:900;font-size:.9rem;letter-spacing:.04em;text-transform:uppercase;background:var(--acc);color:#fff;white-space:nowrap}
+.pill[data-t="Warm-up"]{background:#ffc22e;color:#5a3d00}
+.pill[data-t="Teach"]{background:#2f80ed}
+.pill[data-t="Guided Practice"]{background:#10b981}
+.pill[data-t="Notebook"]{background:#7c5cff}
+.pill[data-t="Exit Ticket"]{background:#ef476f}
+.pill[data-t="Mid-Unit Check"]{background:#ff8a3d}
+
+.two{display:grid;grid-template-columns:1.3fr 1fr;gap:1.4rem;align-items:start}
+.row{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.row.c{justify-content:center}
+.grow{flex:1}
+.card{background:var(--paper);border-radius:1.2rem;box-shadow:var(--shadow);padding:1rem 1.3rem}
+.qbox{background:#fff;border-left:.5rem solid var(--acc);border-radius:.9rem;padding:.65rem 1.1rem;font-size:1.25rem;font-weight:800;box-shadow:var(--shadow)}
+.qbox b{color:var(--acc)}
+.gap1{margin-top:.9rem}.gap2{margin-top:1.4rem}
+h3{font-family:var(--head);font-weight:600;font-size:1.3rem;margin-bottom:.5rem}
+h3 small,.hint{font-family:var(--body);font-size:.85rem;color:var(--mute);font-weight:700}
+
+.btn{font:inherit;font-weight:900;border:0;background:var(--acc);color:#fff;padding:.55rem 1.1rem;border-radius:999px;cursor:pointer;box-shadow:0 .22rem 0 rgba(0,0,0,.22);transition:transform .08s;font-size:1.05rem}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(.16rem);box-shadow:0 .06rem 0 rgba(0,0,0,.22)}
+.btn.alt{background:var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink);border:.15rem solid var(--ink);box-shadow:0 .18rem 0 rgba(31,37,71,.2)}
+.btn.small{font-size:.9rem;padding:.35rem .85rem}
+
+/* reveal */
+.ans{display:none}
+.rv-wrap.show>.ans,.rv-wrap.show .ans{display:block;animation:rise .4s both}
+.ans{margin-top:.7rem;background:#ecfdf5;border:.18rem solid var(--grn);border-radius:1rem;padding:.7rem 1rem;font-size:1.15rem}
+.ans b{color:#047857}
+.ans.plain{background:none;border:0;padding:0}
+.ans .sub{font-size:.95rem;color:var(--mute)}
+
+/* tap chips */
+.tap{border:.18rem dashed rgba(31,37,71,.35);background:#fff;border-radius:1rem;padding:.55rem 1rem;font-size:1.15rem;font-weight:800;cursor:pointer;text-align:left;box-shadow:var(--shadow)}
+.tap .a{display:none}.tap.on .q{display:none}.tap.on .a{display:inline}
+.tap .q{color:var(--mute)}
+.tap.on{border:.18rem solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,#fff)}
+.chips{display:grid;gap:.6rem}
+.big .it.emo{font-size:4rem}
+.plate{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;align-items:center;min-height:11rem;padding:1.2rem;border-radius:50%/40%;background:radial-gradient(#fff 55%,#f1e6cf 56%);border:.2rem solid #e5d6b6}
+.banner{margin-top:.9rem;background:var(--acc);color:#fff;border-radius:1.1rem;padding:.8rem 1.2rem;font-size:1.5rem;font-family:var(--head);text-align:center}
+.banner small{display:block;font-family:var(--body);font-size:1rem;font-weight:700;opacity:.92}
+
+/* ---------- items ---------- */
+.it{display:inline-block;width:2.5rem;height:2.5rem;flex:none;animation:pop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i)*28ms)}
+.it.circle,.it.square{box-shadow:inset -.22rem -.28rem 0 rgba(0,0,0,.15),0 .14rem 0 rgba(0,0,0,.16)}
+.it.circle{border-radius:50%}
+.it.square{border-radius:.3rem}
+.it.cube{border-radius:.25rem;box-shadow:inset .25rem .25rem 0 rgba(255,255,255,.38),inset -.28rem -.28rem 0 rgba(0,0,0,.2),.18rem .22rem 0 rgba(0,0,0,.22)}
+.it.cup{border-radius:.25rem .25rem .7rem .7rem;width:2.1rem;height:2.6rem;box-shadow:inset -.2rem 0 0 rgba(0,0,0,.14),0 .14rem 0 rgba(0,0,0,.16)}
+.it.emo{width:auto;height:auto;font-size:2.7rem;line-height:1.05}
+.c-red{background:var(--red)}.c-yel{background:var(--yel)}.c-blu{background:var(--blu)}.c-grn{background:var(--grn)}.c-org{background:var(--org)}.c-pur{background:var(--pur)}
+.sm .it{width:1.9rem;height:1.9rem}.sm .it.cup{width:1.6rem;height:2rem}.sm .it.emo{font-size:1.95rem;width:auto;height:auto}.sm .lab-items{min-height:6rem}
+.mini{display:inline-flex;flex-wrap:wrap;gap:.25rem;align-items:center;vertical-align:middle}
+.mini .it{width:1.25rem;height:1.25rem;animation:none}.mini .it.emo{font-size:1.4rem;width:auto;height:auto}
+.mini .sp{width:.8rem}
+
+/* ---------- lab ---------- */
+.lab{display:grid;grid-template-columns:1.6fr 1fr;gap:1.4rem;align-items:start}
+.lab.nocards{grid-template-columns:1fr}
+.lab-items{display:flex;flex-wrap:wrap;gap:.9rem;align-items:flex-start;background:#fff;border-radius:1.2rem;padding:1.8rem 1.2rem 1.2rem;min-height:10rem;box-shadow:var(--shadow);position:relative;border:.22rem dashed transparent;transition:.3s}
+.grp{position:relative;display:flex;flex-wrap:wrap;gap:.45rem;padding:.7rem;border:.2rem dashed transparent;border-radius:1rem;transition:.3s;min-width:3rem;min-height:3rem}
+.grp::after{content:attr(data-n);position:absolute;top:-1rem;left:.7rem;font-family:var(--head);font-size:1.15rem;color:#fff;border-radius:999px;padding:0 .7rem;opacity:0;transform:scale(.6);transition:.3s}
+.ga::after{background:var(--ca)}.gb::after{background:var(--cb);color:#4a3600}
+.lab-items[data-hl="pp"] .ga{border-color:var(--ca);background:color-mix(in srgb,var(--ca) 13%,transparent)}
+.lab-items[data-hl="pp"] .gb{border-color:var(--cb);background:color-mix(in srgb,var(--cb) 18%,transparent)}
+.lab-items[data-hl="pp"] .grp::after{opacity:1;transform:none}
+.lab-items[data-hl="pw"]{border-color:var(--ink)}
+.lab-items[data-hl="pw"] .ga{border-color:var(--ca);background:color-mix(in srgb,var(--ca) 13%,transparent)}
+.lab-items[data-hl="pw"] .ga::after{opacity:1;transform:none}
+.lab-items[data-hl="pw"]::before{content:attr(data-w) " in all";position:absolute;top:-1rem;right:1rem;background:var(--ink);color:#fff;border-radius:999px;padding:0 .8rem;font-family:var(--head);font-size:1.15rem}
+.lab-ctl{display:flex;gap:.9rem;flex-wrap:wrap;margin-top:.9rem;align-items:center}
+.step{display:flex;align-items:center;gap:.4rem;background:#fff;border-radius:999px;padding:.25rem .5rem .25rem .8rem;box-shadow:var(--shadow)}
+.step .sw{width:1rem;height:1rem;border-radius:50%}
+.step .sn{font-size:.95rem}
+.step button{width:2rem;height:2rem;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:1.2rem;font-weight:900;cursor:pointer}
+.step output{font-family:var(--head);font-size:1.4rem;min-width:1.6rem;text-align:center}
+.cards{display:grid;gap:.9rem;align-content:start}
+.rcard{font:inherit;background:#fff;border:.2rem solid var(--ink);border-radius:1.1rem;padding:.7rem 1rem;text-align:left;cursor:pointer;box-shadow:var(--shadow);display:grid;gap:.05rem}
+.rcard small{font-weight:900;letter-spacing:.08em;color:var(--mute);font-size:.85rem}
+.rcard b{font-family:var(--head);font-size:2.6rem;line-height:1.1;color:var(--ink)}
+.rcard i{font-style:normal;color:var(--mute);font-weight:700;font-size:.95rem}
+.rcard.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,#fff)}
+.rcard.on b{color:var(--acc)}
+
+/* tape */
+.tapebox:not(:empty){margin-top:.9rem}
+.tape{background:#fff;border-radius:1rem;padding:.7rem 1rem;box-shadow:var(--shadow)}
+.tdt{font-size:.85rem;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;font-weight:900;margin-bottom:.3rem}
+.trow{display:flex;align-items:center;gap:.6rem;margin:.25rem 0}
+.tl{color:#fff;border-radius:.5rem;padding:.1rem .6rem;min-width:6rem;text-align:center;font-weight:900;font-size:.95rem}
+.tbx{display:flex}
+.bx{display:block;width:2.7rem;height:2.2rem;border:.15rem solid rgba(255,255,255,.9);outline:.12rem solid rgba(31,37,71,.35);outline-offset:-.12rem;animation:pop .4s both;animation-delay:calc(var(--i)*40ms)}
+.trow b{font-family:var(--head);font-size:1.4rem}
+
+/* ways */
+.ways{display:grid;gap:.6rem}
+.way{display:block;width:100%}
+.way .a b{font-family:var(--head);font-size:1.7rem;color:var(--acc)}
+.way .a span.s{font-size:1.3rem}
+
+/* tabs */
+.tabs{display:flex;gap:.5rem;margin-bottom:.9rem;flex-wrap:wrap}
+.tab{border:.15rem solid var(--ink);background:#fff;border-radius:999px;padding:.4rem 1rem;font-weight:900;cursor:pointer;font-size:1rem}
+.tab.on{background:var(--ink);color:#fff}
+.bigq{font-family:var(--head);font-size:3.4rem;text-align:center;line-height:1.1;margin:.6rem 0}
+.bigq small{display:block;font-family:var(--body);font-size:1rem;color:var(--mute)}
+
+/* task grid */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.grid.g2{grid-template-columns:repeat(2,1fr)}
+.task{background:#fff;border-radius:1.1rem;padding:.8rem 1rem;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:.4rem;font-size:1.05rem}
+.task h4{font-family:var(--head);font-weight:600;font-size:1.15rem;display:flex;gap:.5rem;align-items:center}
+.task h4 i{font-style:normal;background:var(--acc);color:#fff;border-radius:50%;width:1.7rem;height:1.7rem;display:grid;place-items:center;font-size:1rem}
+.task .btn{align-self:flex-start;font-size:.9rem;padding:.35rem .9rem}
+.task .ans{font-size:1rem;padding:.5rem .8rem}
+.wrong{color:var(--red);text-decoration:line-through;text-decoration-thickness:.12rem}
+.frame{background:#f4f1ff;border:.15rem dashed var(--pur);border-radius:.8rem;padding:.5rem .8rem;font-size:1rem;line-height:1.6}
+.blankline{display:inline-block;min-width:3.2rem;border-bottom:.14rem solid var(--ink)}
+.ticket{background:#fff;border-radius:1.4rem;border:.25rem dashed var(--red);padding:1.2rem 1.6rem;position:relative;box-shadow:var(--shadow)}
+.ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:2rem;height:2rem;border-radius:50%;background:var(--bg);border:.25rem dashed var(--red);transform:translateY(-50%)}
+.ticket::before{left:-1.2rem;clip-path:inset(0 0 0 50%)}
+.ticket::after{right:-1.2rem;clip-path:inset(0 50% 0 0)}
+.ticket .tq{font-family:var(--head);font-size:1.9rem;line-height:1.2;text-align:center}
+.ticket .tq b{color:var(--red)}
+.checks{display:grid;gap:.4rem}
+.chk{display:flex;gap:.6rem;align-items:center;background:#fff;border-radius:.8rem;padding:.4rem .8rem;cursor:pointer;border:.15rem solid rgba(31,37,71,.15);font-size:1.05rem;text-align:left}
+.chk::before{content:"";width:1.4rem;height:1.4rem;border-radius:.4rem;border:.18rem solid var(--ink);flex:none;display:grid;place-items:center;font-size:1rem}
+.chk.on{background:#ecfdf5;border-color:var(--grn)}
+.chk.on::before{content:"✓";background:var(--grn);border-color:var(--grn);color:#fff}
+
+/* options */
+.opts{display:flex;gap:.7rem;flex-wrap:wrap}
+.opt{border:.18rem solid var(--ink);background:#fff;border-radius:.9rem;padding:.45rem .9rem;font-size:1.1rem;font-weight:900;cursor:pointer}
+.opt.good{background:#d1fae5;border-color:var(--grn)}
+.opt.good::after{content:" ✅"}
+.opt.bad{background:#fee2e2;border-color:var(--red);animation:shake .4s}
+.opt.bad::after{content:" ❌"}
+
+/* tables */
+table.rt{border-collapse:separate;border-spacing:.3rem;font-size:1.5rem}
+.rt th,.rt td{background:#fff;border-radius:.6rem;padding:.3rem .9rem;text-align:center;min-width:3.4rem;font-family:var(--head);font-weight:600;box-shadow:0 .1rem 0 rgba(31,37,71,.14)}
+.rt tr.hd th{background:none;box-shadow:none;color:var(--mute);font-size:.95rem;font-family:var(--body);font-weight:900}
+.rt th:first-child{text-align:right;background:none;box-shadow:none;font-family:var(--body);font-weight:900;font-size:1rem;white-space:nowrap}
+.rt td.hl{background:#fde68a;outline:.15rem solid var(--org)}
+.rt td.blank{background:#f1f5f9}
+.rt .bq{color:var(--mute)}.rt .bv{display:none}
+.rv-wrap.show .rt td.blank{background:#d1fae5}.rv-wrap.show .rt .bv{display:inline;animation:pop .4s both}.rv-wrap.show .rt .bq{display:none}
+.dir{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-family:var(--head);font-size:1.7rem}
+.dir .arr{font-size:1rem;background:var(--acc);color:#fff;border-radius:999px;padding:.1rem .7rem;font-family:var(--body);font-weight:900}
+
+/* flip lab */
+.fl-items{display:flex;gap:1.2rem;align-items:flex-end;justify-content:center;flex-wrap:wrap;background:#fff;border-radius:1.2rem;padding:1.2rem 1rem;box-shadow:var(--shadow);min-height:10rem}
+.grp2{display:flex;flex-direction:column;gap:.4rem;align-items:center;animation:flipin .5s both;max-width:34rem}
+.grp2 .gl{background:var(--g);color:#fff;border-radius:999px;padding:.05rem .9rem;font-weight:900;font-size:1rem}
+.grp2 .gi{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;padding:.6rem;border:.2rem dashed var(--g);border-radius:1rem}
+.fl-read{position:relative;margin-top:.9rem;background:#fff;border-radius:1.2rem;padding:.7rem 1rem;text-align:center;box-shadow:var(--shadow)}
+.fl-read .big{font-family:var(--head);font-size:3rem;line-height:1.1;color:var(--acc)}
+.fl-read .colon{font-family:var(--head);font-size:1.6rem;color:var(--mute)}
+.fl-read.cov>*{filter:blur(.7rem);opacity:.35}
+.fl-read.cov::after{content:"👀 tap to reveal";position:absolute;inset:0;display:grid;place-items:center;font-size:1.5rem;cursor:pointer;font-weight:900}
+.neq{display:flex;gap:.8rem;justify-content:center;align-items:center;font-family:var(--head);font-size:1.7rem;margin-top:.3rem}
+.neq b{color:var(--red);font-size:2.2rem}
+.neq span{background:#f4f1ff;border-radius:.6rem;padding:0 .7rem}
+
+/* vote */
+.tf{text-align:center}
+.claim{font-family:var(--head);font-size:2.6rem;line-height:1.15;margin:.3rem 0 1rem}
+.votes{display:flex;gap:1.2rem;justify-content:center}
+.vote{border:.2rem solid var(--ink);background:#fff;border-radius:1.2rem;padding:.6rem 2rem;cursor:pointer;box-shadow:var(--shadow);font-family:var(--head);font-size:1.9rem}
+.vote small{display:block;font-family:var(--body);font-size:.9rem;color:var(--mute)}
+.vote .cnt{font-size:2.6rem;display:block;color:var(--acc)}
+.vote.t{background:#ecfdf5}.vote.f{background:#fef2f2}
+.cmp{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap}
+.cmp>div{background:#fff;border-radius:1rem;padding:.6rem 1rem;box-shadow:var(--shadow);text-align:center}
+.cmp .ratio{font-family:var(--head);font-size:1.8rem}
+
+/* fraction bar */
+.fbar{display:flex;gap:.2rem;height:2.4rem;max-width:34rem}
+.fbar i{flex:1;background:#e5e7eb;border-radius:.3rem;display:block}
+.fbar i.on{background:var(--c,var(--blu))}
+.frac{display:inline-flex;flex-direction:column;align-items:center;font-family:var(--head);line-height:1}
+.frac i{font-style:normal;padding:.1rem .5rem}
+.frac i:first-child{border-bottom:.2rem solid var(--ink)}
+.fracrow{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:.9rem}
+.fracrow .way .a b{font-size:1.5rem}
+
+/* equiv */
+.chiprow{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.6rem}
+.chip{border:.15rem solid var(--ink);background:#fff;border-radius:999px;padding:.25rem .9rem;font-family:var(--head);font-size:1.2rem;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff}
+.groups{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;min-height:8rem;background:#fff;border-radius:1.2rem;padding:1.2rem 1rem;box-shadow:var(--shadow)}
+.gbub{display:flex;flex-wrap:wrap;gap:.3rem;border:.2rem dashed var(--ink);border-radius:1rem;padding:.6rem;animation:pop .5s both;background:#fffdf5;max-width:17rem;position:relative}
+.gbub::after{content:attr(data-k);position:absolute;top:-.8rem;right:.5rem;background:var(--ink);color:#fff;border-radius:999px;font-size:.8rem;padding:0 .5rem}
+.eq-read{font-family:var(--head);font-size:2.4rem;margin:.7rem 0 .2rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.eq-read .tag{font-family:var(--body);font-size:1rem;background:var(--acc);color:#fff;border-radius:999px;padding:.1rem .8rem}
+.eq-read .simp{font-family:var(--body);font-size:1rem;background:var(--grn);color:#fff;border-radius:999px;padding:.1rem .8rem}
+.chk-in{display:flex;gap:.6rem;align-items:center;font-family:var(--head);font-size:2rem;flex-wrap:wrap}
+.chk-in input{width:4.4rem;font:inherit;text-align:center;border:.18rem solid var(--ink);border-radius:.7rem;padding:.1rem;background:#fff;color:var(--ink)}
+.verdict{margin-top:.7rem;border-radius:1rem;padding:.6rem 1rem;font-size:1.1rem;background:#f1f5f9;min-height:3.2rem}
+.verdict.yes{background:#d1fae5}.verdict.no{background:#fee2e2}
+
+/* steps */
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.stepcard{background:#fff;border-radius:1.2rem;padding:.8rem 1rem;box-shadow:var(--shadow);transition:.4s;min-height:14rem}
+.stepcard h4{font-family:var(--head);font-size:1.4rem;font-weight:600;display:flex;align-items:center;gap:.5rem}
+.stepcard h4 i{font-style:normal;background:var(--acc);color:#fff;border-radius:50%;width:2rem;height:2rem;display:grid;place-items:center}
+.stepcard.locked{filter:blur(.5rem) grayscale(.5);opacity:.5;pointer-events:none}
+.stepcard p{margin-top:.5rem;font-size:1.05rem}
+.prob{font-size:1.5rem;line-height:1.35}
+.prob b{color:var(--acc)}
+.stars{font-size:1.2rem;margin-left:.4rem}
+
+/* tally */
+.tally{display:grid;gap:.5rem}
+.tallyrow{display:flex;align-items:center;gap:.6rem;background:#fff;border-radius:.9rem;padding:.4rem .7rem;box-shadow:var(--shadow)}
+.tallyrow span{flex:1;font-weight:900}
+.tallyrow button{width:2rem;height:2rem;border-radius:50%;border:0;background:var(--ink);color:#fff;font-weight:900;font-size:1.2rem;cursor:pointer}
+.tallyrow output{font-family:var(--head);font-size:1.7rem;min-width:2rem;text-align:center}
+
+/* intro + home */
+.intro{display:grid;grid-template-columns:auto 1fr;gap:2rem;align-items:center;padding-top:.6rem}
+.bignum{width:11rem;height:11rem;border-radius:2.4rem;color:#fff;font-family:var(--head);font-size:7.5rem;display:grid;place-items:center;transform:rotate(-5deg);box-shadow:.5rem .6rem 0 rgba(31,37,71,.18);animation:pop .6s both}
+.goalbubble{background:#fff;border-radius:1.4rem;padding:1rem 1.5rem;box-shadow:var(--shadow);position:relative}
+.goalbubble small{font-weight:900;color:var(--acc);text-transform:uppercase;letter-spacing:.08em}
+.goalbubble p{font-family:var(--head);font-size:2rem;line-height:1.2;margin-top:.2rem}
+.agenda{display:grid;gap:.45rem;margin-top:1.1rem}
+.agenda small{color:var(--mute);font-weight:900}
+.ag{display:flex;align-items:center;gap:.7rem;background:#fff;border:0;border-radius:.9rem;padding:.4rem .8rem;font-size:1.05rem;font-weight:800;cursor:pointer;text-align:left;box-shadow:0 .12rem 0 rgba(31,37,71,.12)}
+.ag:hover{transform:translateX(.2rem)}
+.ag .pill{min-width:9.5rem;text-align:center}
+.home{text-align:center;padding-top:.3rem}
+.hero h1{font-family:var(--head);font-size:4.6rem;line-height:1;background:linear-gradient(90deg,var(--red),var(--org),var(--grn),var(--blu),var(--pur));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:1.4rem;color:var(--mute);margin:.3rem 0 .4rem}
+.hero .shapes{display:flex;gap:.6rem;justify-content:center;margin-bottom:.3rem}
+.hero .shapes i{display:block;width:1.6rem;height:1.6rem;animation:bob 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*.18s)}
+.lcards{display:grid;grid-template-columns:repeat(5,1fr);gap:.9rem;margin-top:.9rem}
+.lcard{border:0;background:#fff;border-radius:1.3rem;padding:.9rem .8rem;box-shadow:var(--shadow);cursor:pointer;text-align:left;border-top:.5rem solid var(--c);transition:.2s;display:flex;flex-direction:column;gap:.3rem}
+.lcard:hover{transform:translateY(-.4rem) rotate(-1deg)}
+.lcard .n{font-family:var(--head);font-size:.95rem;color:var(--c);font-weight:700;letter-spacing:.06em}
+.lcard .e{font-size:2.4rem;line-height:1}
+.lcard h4{font-family:var(--head);font-size:1.3rem;font-weight:600;line-height:1.1}
+.lcard p{font-size:.9rem;color:var(--mute);font-weight:700;line-height:1.25}
+.keys{margin-top:.9rem;color:var(--mute);font-size:.95rem}
+.keys kbd{background:#fff;border-radius:.4rem;padding:0 .4rem;border:.1rem solid rgba(31,37,71,.3);font-family:var(--body)}
+
+/* footer */
+#foot{display:flex;align-items:center;gap:1rem;padding:.5rem 1.2rem;background:rgba(255,255,255,.85);border-top:.15rem solid rgba(31,37,71,.08);position:relative;z-index:50}
+.nav{border:0;background:var(--acc);color:#fff;font-weight:900;font-size:1.1rem;border-radius:999px;padding:.45rem 1.3rem;cursor:pointer;box-shadow:0 .2rem 0 rgba(0,0,0,.2)}
+.nav:disabled{opacity:.35;cursor:default}
+#dots{flex:1;display:flex;gap:.45rem;justify-content:center;align-items:center;flex-wrap:wrap}
+.dot{width:.9rem;height:.9rem;border-radius:50%;background:#cfd3e6;border:0;cursor:pointer;padding:0;transition:.2s}
+.dot.on{background:var(--acc);transform:scale(1.5)}
+.dot.done{background:color-mix(in srgb,var(--acc) 45%,#fff)}
+#where{font-size:.9rem;color:var(--mute);min-width:11rem;text-align:center}
+
+/* floating */
+.float{position:fixed;z-index:60;background:#fff;border-radius:1.2rem;box-shadow:0 .3rem 0 rgba(31,37,71,.15),0 1rem 2rem rgba(31,37,71,.25);padding:.7rem .9rem;border:.18rem solid var(--ink)}
+.hidden{display:none!important}
+#timer{right:1rem;bottom:4.2rem;text-align:center}
+#tdisp{font-family:var(--head);font-size:4.2rem;line-height:1;padding:0 .5rem}
+#timer.warn #tdisp{color:var(--red);animation:pulse .6s infinite}
+#timer.done{animation:shake .5s 4;background:#fee2e2}
+#timer .row{justify-content:center;margin-top:.4rem;gap:.35rem}
+#timer button{border:.12rem solid var(--ink);background:#fff;border-radius:.6rem;padding:.2rem .6rem;font-weight:900;cursor:pointer;font-size:.95rem}
+#timer #tgo{background:var(--grn);color:#fff;border-color:var(--grn)}
+#pen{right:1rem;top:4.6rem;display:flex;flex-direction:column;gap:.4rem;align-items:center}
+.pc{width:2.2rem;height:2.2rem;border-radius:50%;border:.18rem solid #fff;box-shadow:0 0 0 .14rem var(--ink);cursor:pointer;padding:0}
+.pc.on{transform:scale(1.2);box-shadow:0 0 0 .22rem var(--acc)}
+#pen button.tx{border:.12rem solid var(--ink);background:#fff;border-radius:.6rem;padding:.15rem .5rem;font-weight:900;cursor:pointer;font-size:.9rem}
+#notes{left:1rem;bottom:4.2rem;max-width:42rem;font-size:1.05rem;line-height:1.4}
+#notes small{display:block;color:var(--acc);font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+#ink{position:fixed;inset:0;width:100vw;height:100vh;z-index:30;pointer-events:none}
+body.pen #ink{pointer-events:auto;cursor:crosshair}
+#bu{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(31,37,71,.82);color:#fff;font-family:var(--head);text-align:center;cursor:pointer}
+#bu div{font-size:14rem;line-height:1;animation:pop .5s both}
+#bu div.go{font-size:7rem;color:var(--yel)}
+#toast{position:fixed;left:50%;bottom:5rem;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:.5rem 1.2rem;z-index:99;font-size:1rem}
+.conf{position:fixed;width:.7rem;height:.7rem;border-radius:.15rem;z-index:95;pointer-events:none}
+
+@keyframes pop{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes rise{0%{transform:translateY(.8rem);opacity:0}100%{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-.4rem)}40%{transform:translateX(.4rem)}60%{transform:translateX(-.3rem)}80%{transform:translateX(.3rem)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-.6rem)}}
+@keyframes pulse{50%{transform:scale(1.1)}}
+@keyframes flipin{0%{transform:rotateY(90deg) scale(.8);opacity:0}100%{transform:none;opacity:1}}
+@media (max-width:760px){
+  .two,.lab,.grid,.grid.g2,.steps3,.intro,.fracrow{grid-template-columns:1fr}
+  .lcards{grid-template-columns:repeat(2,1fr)}
+  .ltab em{display:none}
+  .logo{display:none}
+  #stage{padding:.8rem 1rem}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+<style>
+/* Math Interactives look: overrides only */
+:root{--black:#171717;--light:#f7f7f4;--yellow:#ffe58a;--line:2.5px solid #171717;
+  --bg:#fff;--ink:#171717;--mute:#686868;--shadow:0 4px 0 #171717;
+  --head:"Trebuchet MS",Arial,sans-serif;--body:"Trebuchet MS",Arial,sans-serif}
+body::before{display:none}
+#top{background:#fff;backdrop-filter:none;border-bottom:2px solid var(--black)}
+#foot{background:var(--light);border-top:var(--line)}
+.logo span{background:var(--yellow);color:var(--black);border:var(--line);border-radius:12px;transform:rotate(-4deg)}
+.shead h1,.hero h1{font-weight:900;text-decoration:underline;text-decoration-color:var(--yellow);text-decoration-thickness:8px;text-underline-offset:6px;text-decoration-skip-ink:none}
+.hero h1{background:none;color:var(--black)}
+
+.card,.tape,.lab-items,.fl-items,.fl-read,.groups,.stepcard,.task,.goalbubble,.lcard,.rcard,.tap,.ag,.tallyrow,.step,.cmp>div,.plate{border:var(--line)}
+.qbox{border:var(--line);border-left:.5rem solid var(--acc)}
+.lcard{border-top:.5rem solid var(--c)}
+.tap{border-style:dashed}
+.tap.on{border:var(--line);border-color:var(--acc)}
+.rcard.on{border-color:var(--acc)}
+.ticket,.ticket::before,.ticket::after{border-color:var(--black)}
+.rt th,.rt td{border:2px solid var(--black);box-shadow:none}
+.rt tr.hd th,.rt th:first-child{border:0}
+
+.tool,.nav,.btn,.ltab,.tab,.chip,.opt,.vote,.pill,.banner{border:2px solid var(--black)}
+.tool,.nav,.btn,.ltab{box-shadow:none;transition:transform .18s,box-shadow .18s}
+.tool:hover,.nav:not(:disabled):hover,.btn:hover,.ltab:hover,.tab:hover,.chip:hover{transform:translateY(-2px);box-shadow:0 4px 0 var(--black)}
+.tool{border-radius:30px}
+#prev{background:#fff;color:var(--black)}
+#next{background:var(--black);color:#fff}
+.opt.good{border-color:#10b981}
+.opt.bad{border-color:#ef476f}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid #2769d9;outline-offset:4px}
+
+/* two-row header like the other Math Interactives pages */
+#top{flex-wrap:wrap;justify-content:space-between;row-gap:.45rem}
+#tabs{order:3;flex-basis:100%;flex-wrap:wrap}
+.mi{display:flex;align-items:center;gap:.5rem;font-weight:900;font-size:1.25rem;color:inherit;text-decoration:none}
+.mi span{width:2.3rem;height:2.3rem;display:grid;place-items:center;background:var(--yellow);border:var(--line);border-radius:12px;transform:rotate(-4deg)}
+.gohome{text-decoration:none;color:inherit;font-size:1rem;display:flex;align-items:center;white-space:nowrap}
+#answers{background:#fff;color:var(--black)}
+#pen{top:7.8rem}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <a class="mi" href="https://im.j10education.com/"><span>&pi;</span> Math Interactives</a>
+    <div class="logo" data-l="0" title="Home"><span>Ratio</span> Lab</div>
+    <nav id="tabs"></nav>
+    <div id="tools">
+      <button class="tool" id="bNotes" title="Teacher notes (N)">📝</button>
+      <button class="tool" id="bBoards" title="Boards up! (B)">✋</button>
+      <button class="tool" id="bTimer" title="Timer (T)">⏱️</button>
+      <button class="tool" id="bPen" title="Pen (P)">✏️</button>
+      <button class="tool" id="bFull" title="Full screen (F)">⛶</button>
+      <a class="tool gohome" href="https://im.j10education.com/">&larr; Home</a>
+    </div>
+  </header>
+  <main id="stage"></main>
+  <footer id="foot">
+    <button class="nav" id="prev">◀ Back</button>
+    <button class="nav" id="answers">Show answers</button>
+    <div id="dots"></div>
+    <div id="where"></div>
+    <button class="nav" id="next">Next ▶</button>
+  </footer>
+</div>
+
+<canvas id="ink"></canvas>
+<div id="notes" class="float hidden"></div>
+<div id="timer" class="float hidden">
+  <div id="tdisp">02:00</div>
+  <div class="row"><button data-m="60">1m</button><button data-m="120">2m</button><button data-m="300">5m</button><button data-m="600">10m</button></div>
+  <div class="row"><button id="tgo">▶</button><button id="trs">↺</button></div>
+</div>
+<div id="pen" class="float hidden">
+  <button class="pc on" data-c="#ef476f" style="background:#ef476f"></button>
+  <button class="pc" data-c="#2f80ed" style="background:#2f80ed"></button>
+  <button class="pc" data-c="#10b981" style="background:#10b981"></button>
+  <button class="pc" data-c="#1f2547" style="background:#1f2547"></button>
+  <button class="tx" id="eraser">🧽</button>
+  <button class="tx" id="clearInk">🗑️</button>
+</div>
+
+<script>
+(()=>{
+'use strict';
+/* =====================  helpers  ===================== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const remPx=()=>parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+
+const COL={red:'#ef476f',yel:'#ffc22e',blu:'#2f80ed',grn:'#10b981',pur:'#7c5cff',org:'#ff8a3d'};
+const SP={
+  red:{cls:'c-red',shape:'circle',col:COL.red},
+  yel:{cls:'c-yel',shape:'circle',col:COL.yel},
+  blu:{cls:'c-blu',shape:'circle',col:COL.blu},
+  cir:{cls:'c-blu',shape:'circle',col:COL.blu},
+  sq:{cls:'c-grn',shape:'square',col:COL.grn},
+  cubeB:{cls:'c-blu',shape:'cube',col:COL.blu},
+  cubeG:{cls:'c-grn',shape:'cube',col:COL.grn},
+  juice:{cls:'c-org',shape:'cup',col:COL.org},
+  water:{cls:'c-blu',shape:'cup',col:COL.blu},
+};
+const sp=(k,name,extra={})=>({...SP[k],name,...extra});
+
+function items(s,n,start=0){
+  let h='';
+  for(let i=0;i<n;i++) h+= s.icon
+    ? `<span class="it emo" style="--i:${start+i}">${s.icon}</span>`
+    : `<span class="it ${s.shape||'circle'} ${s.cls}" style="--i:${start+i}"></span>`;
+  return h;
+}
+const mini=(a,b,A,B)=>`<span class="mini">${items(A,a)}<span class="sp"></span>${items(B,b)}</span>`;
+function tape(A,B){
+  const row=X=>`<div class="trow"><span class="tl" style="background:${X.col};${X.cls==='c-yel'?'color:#4a3600':''}">${X.name}</span><span class="tbx">${Array.from({length:X.n},(_,i)=>`<i class="bx" style="background:${X.col};--i:${i}"></i>`).join('')}</span><b>${X.n}</b></div>`;
+  return `<div class="tape"><div class="tdt">Tape diagram</div>${row(A)}${row(B)}</div>`;
+}
+function rtab(rows,o={}){
+  const cols=rows[0].v.length;
+  let h=`<table class="rt"><tr class="hd"><th>${o.corner||''}</th>${Array.from({length:cols},(_,i)=>`<th>${o.heads?o.heads[i]:'×'+(i+1)}</th>`).join('')}</tr>`;
+  rows.forEach(r=>{
+    h+=`<tr><th style="color:${r.col||'inherit'}">${r.n}</th>${r.v.map((x,i)=>{
+      const bl=(r.blank||[]).includes(i);
+      return `<td class="${i===o.hl?'hl':''} ${bl?'blank':''}">${bl?`<span class="bq">?</span><span class="bv">${x}</span>`:x}</td>`}).join('')}</tr>`;
+  });
+  return h+'</table>';
+}
+const rv=(label,content,pre='')=>`<div class="rv-wrap">${pre}<button class="btn reveal-btn" data-show="${label}">${label}</button><div class="ans">${content}</div></div>`;
+const boardsBtn=`<button class="btn alt" data-act="boards">✋ Boards up!</button>`;
+const fbar=(n,d,col)=>`<div class="fbar" style="--c:${col||COL.blu}">${Array.from({length:d},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
+const ratioWord=(a,b)=>`${a} to ${b}`;
+
+/* =====================  reusable components  ===================== */
+function Lab(host,cfg){
+  const A={...cfg.a},B={...cfg.b};
+  const cards=cfg.cards||['pp','pw'];
+  const whole=cfg.whole||'the whole set';
+  const max=cfg.max||12;
+  const st={shown:{},hl:''};
+  host.innerHTML=`<div class="lab ${cfg.sm?'sm':''} ${cards.length?'':'nocards'}" style="--ca:${A.col};--cb:${B.col}">
+    <div class="lab-l"><div class="lab-items"><div class="grp ga"></div><div class="grp gb"></div></div>
+    <div class="tapebox"></div><div class="lab-ctl"></div></div>
+    <div class="cards"></div></div>`;
+  const itemsEl=$('.lab-items',host),ga=$('.ga',host),gb=$('.gb',host),tp=$('.tapebox',host),ctl=$('.lab-ctl',host),cd=$('.cards',host);
+  function drawCtl(){
+    if(!cfg.steppers&&!cfg.random){ctl.innerHTML='';return}
+    const stp=(g,X)=>`<div class="step"><span class="sw" style="background:${X.col}"></span><span class="sn">${X.name}</span><button data-g="${g}" data-d="-1" aria-label="fewer">−</button><output>${X.n}</output><button data-g="${g}" data-d="1" aria-label="more">+</button></div>`;
+    ctl.innerHTML=(cfg.steppers?stp('a',A)+stp('b',B):'')+(cfg.random?`<button class="btn small" data-r="1">🎲 New set</button>`:'');
+  }
+  function drawCards(){
+    cd.innerHTML=cards.map(k=>{
+      const on=st.shown[k];
+      const t=k==='pp'?ratioWord(A.n,B.n):ratioWord(A.n,A.n+B.n);
+      const lab=k==='pp'?'PART-TO-PART':'PART-TO-WHOLE';
+      const sub=k==='pp'?`${A.name} to ${B.name}`:`${A.name} to ${whole}`;
+      const q=(k==='pp'?cfg.ppQ:cfg.pwQ)||'tap to reveal';
+      return `<button class="rcard ${on?'on':''}" data-k="${k}"><small>${lab}</small><b>${on?t:'?'}</b><i>${on?sub:q}</i></button>`;
+    }).join('');
+  }
+  function drawItems(){
+    ga.innerHTML=items(A,A.n);gb.innerHTML=items(B,B.n);
+    ga.dataset.n=A.n;gb.dataset.n=B.n;
+    itemsEl.dataset.w=A.n+B.n;itemsEl.dataset.hl=st.hl;
+    if(cfg.tape)tp.innerHTML=tape(A,B);
+    if(cfg.onchange)cfg.onchange(A.n,B.n);
+  }
+  function refresh(){st.shown={};st.hl='';drawCtl();drawItems();drawCards()}
+  ctl.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.r){A.n=rnd(1,8);B.n=rnd(1,8);if(A.n===B.n)B.n=B.n%8+1;refresh();return}
+    const X=b.dataset.g==='a'?A:B;
+    X.n=Math.max(1,Math.min(max,X.n+Number(b.dataset.d)));refresh();
+  });
+  cd.addEventListener('click',e=>{
+    const c=e.target.closest('.rcard');if(!c)return;
+    const k=c.dataset.k;st.shown[k]=!st.shown[k];
+    if(st.shown[k])burst(...centerOf(c));
+    st.hl=st.shown[k]?k:(cards.find(x=>st.shown[x])||'');
+    itemsEl.dataset.hl=st.hl;drawCards();
+  });
+  refresh();
+}
+
+function FlipLab(host,cfg){
+  const A={...cfg.a},B={...cfg.b};let flip=false,cov=!!cfg.cover;const max=cfg.max||12;
+  host.innerHTML=`<div class="fl ${cfg.sm?'sm':''}"><div class="fl-items"></div>${cfg.steppers?'<div class="lab-ctl"></div>':''}<div class="fl-read ${cov?'cov':''}"></div><div class="row c gap1"><button class="btn" data-f="1">🔄 Flip the order</button></div></div>`;
+  const it=$('.fl-items',host),rd=$('.fl-read',host),ctl=$('.lab-ctl',host);
+  function drawCtl(){
+    if(!ctl)return;
+    const stp=(g,X)=>`<div class="step"><span class="sw" style="background:${X.col}"></span><span class="sn">${X.name}</span><button data-g="${g}" data-d="-1">−</button><output>${X.n}</output><button data-g="${g}" data-d="1">+</button></div>`;
+    ctl.innerHTML=stp('a',A)+stp('b',B);
+  }
+  function draw(){
+    const [F,S]=flip?[B,A]:[A,B];
+    const g=X=>`<div class="grp2" style="--g:${X.col}"><div class="gl" ${X.cls==='c-yel'?'style="color:#4a3600"':''}>${X.name} · ${X.n}</div><div class="gi">${items(X,X.n)}</div></div>`;
+    it.innerHTML=g(F)+g(S);
+    rd.innerHTML=`<div>The ratio of <b style="color:${F.col}">${F.name}</b> to <b style="color:${S.col}">${S.name}</b> is</div>
+      <div class="big">${F.n} to ${S.n}</div><div class="colon">${F.n} : ${S.n}</div>
+      ${flip&&A.n!==B.n?`<div class="neq"><span>${A.n} : ${B.n}</span><b>≠</b><span>${B.n} : ${A.n}</span></div>`:''}`;
+  }
+  host.addEventListener('click',e=>{
+    if(e.target.closest('.fl-read.cov')){cov=false;rd.classList.remove('cov');burst(...centerOf(rd));return}
+    const f=e.target.closest('[data-f]');
+    if(f){flip=!flip;draw();return}
+    const b=e.target.closest('.step button');
+    if(b){const X=b.dataset.g==='a'?A:B;X.n=Math.max(1,Math.min(max,X.n+Number(b.dataset.d)));drawCtl();draw()}
+  });
+  drawCtl();draw();
+}
+
+function Equiv(host,cfg){
+  let base=cfg.bases[0],k=1;const A=cfg.A,B=cfg.B,max=cfg.max||6,unit=cfg.unit||'group';
+  host.innerHTML=`<div class="eqv">${cfg.bases.length>1?'<div class="chiprow"><b>Start with</b><span class="bs row"></span></div>':''}
+   <div class="groups"></div><div class="eq-read"></div><div class="eq-tbl"></div>
+   <div class="row gap1"><button class="btn" data-add="1">➕ Add another ${unit}</button><button class="btn ghost" data-rs="1">↺ Start over</button></div></div>`;
+  const bs=$('.bs',host),gr=$('.groups',host),rd=$('.eq-read',host),tb=$('.eq-tbl',host);
+  function draw(){
+    const [a,b]=base;
+    if(bs)bs.innerHTML=cfg.bases.map((x,i)=>`<button class="chip ${x===base?'on':''}" data-b="${i}">${x[0]} : ${x[1]}</button>`).join('');
+    gr.innerHTML=Array.from({length:k},(_,i)=>`<div class="gbub" data-k="${unit} ${i+1}">${items(A,a,0)}${items(B,b,0)}</div>`).join('');
+    rd.innerHTML=k===1?`<span>${a} : ${b}</span><span class="tag">our starting ratio</span>`
+      :`<span>${a} : ${b}</span> <span style="color:var(--mute)">→ ×${k} →</span> <span><span style="color:${A.col}">${a*k}</span> : <span style="color:${B.col}">${b*k}</span></span><span class="tag">same relationship!</span>`;
+    tb.innerHTML=rtab([{n:A.name,col:A.col,v:Array.from({length:k},(_,i)=>a*(i+1))},{n:B.name,col:B.col,v:Array.from({length:k},(_,i)=>b*(i+1))}],{hl:k-1,corner:unit+'s'});
+  }
+  host.addEventListener('click',e=>{
+    const x=e.target.closest('button');if(!x)return;
+    if(x.dataset.add){if(k<max)k++;else toast(`That's ${max} ${unit}s — tap Start over to try another!`);draw();return}
+    if(x.dataset.rs){k=1;draw();return}
+    if(x.dataset.b!==undefined){base=cfg.bases[+x.dataset.b];k=1;draw()}
+  });
+  draw();
+}
+
+function ScaleDown(host){
+  const bases=[[8,12],[6,9],[12,8],[9,15]];
+  let cur,hist;
+  host.innerHTML=`<div class="chiprow"><b>Try</b><span class="bs row"></span></div><div class="groups"></div><div class="eq-read"></div><div class="dir"></div><div class="row gap1"><button class="btn" data-div="1">➗ Divide both parts</button></div>`;
+  const bs=$('.bs',host),gr=$('.groups',host),rd=$('.eq-read',host),dir=$('.dir',host),btn=$('[data-div]',host);
+  function pick(i){cur=[...bases[i]];hist=[{r:[...cur],by:0}];bs.innerHTML=bases.map((x,j)=>`<button class="chip ${j===i?'on':''}" data-p="${j}">${x[0]} : ${x[1]}</button>`).join('');draw()}
+  function factor(){const g=gcd(cur[0],cur[1]);if(g===1)return 0;for(let p=2;p<=g;p++)if(g%p===0)return p}
+  function draw(){
+    const [a,b]=cur;const f=factor();
+    gr.innerHTML=`<div class="gbub sm" style="max-width:none;flex:1">${items(SP.red,a)}${items(SP.blu,b)}</div>`;
+    gr.classList.add('sm');
+    rd.innerHTML=`<span style="color:${COL.red}">${a}</span> : <span style="color:${COL.blu}">${b}</span>${f?'':'<span class="simp">✔ simplest form!</span>'}`;
+    dir.innerHTML=hist.map((h,i)=>`${i?`<span class="arr">÷ ${h.by}</span>`:''}<span>${h.r[0]}:${h.r[1]}</span>`).join('');
+    btn.textContent=f?`➗ Divide both parts by ${f}`:'✔ Can\'t go lower';btn.disabled=!f;btn.style.opacity=f?1:.4;
+  }
+  host.addEventListener('click',e=>{
+    const x=e.target.closest('button');if(!x)return;
+    if(x.dataset.p!==undefined){pick(+x.dataset.p);return}
+    if(x.dataset.div){const f=factor();if(!f)return;cur=[cur[0]/f,cur[1]/f];hist.push({r:[...cur],by:f});draw();if(!factor())burst(...centerOf(rd))}
+  });
+  pick(0);
+}
+
+/* =====================  effects  ===================== */
+function centerOf(el){const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}
+function burst(x,y,n=18){
+  const cols=[COL.red,COL.yel,COL.blu,COL.grn,COL.pur,COL.org];
+  for(let i=0;i<n;i++){
+    const p=document.createElement('i');p.className='conf';
+    p.style.left=x+'px';p.style.top=y+'px';p.style.background=cols[i%cols.length];
+    document.body.appendChild(p);
+    const a=Math.random()*Math.PI*2,d=50+Math.random()*130;
+    p.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+70}px) rotate(${Math.random()*540}deg) scale(.5)`,opacity:0}],{duration:900,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>p.remove();
+  }
+}
+let toastT;
+function toast(msg){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=msg;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',2600)}
+function boardsUp(){
+  let o=$('#bu');if(o)o.remove();
+  o=document.createElement('div');o.id='bu';o.innerHTML='<div>3</div>';document.body.appendChild(o);
+  o.onclick=()=>o.remove();
+  let n=3;const t=setInterval(()=>{
+    n--;
+    if(!$('#bu')){clearInterval(t);return}
+    if(n>0)o.innerHTML=`<div>${n}</div>`;
+    else{o.innerHTML='<div class="go">✋ BOARDS UP!</div>';clearInterval(t);burst(innerWidth/2,innerHeight/2,40);setTimeout(()=>o.remove(),1500)}
+  },800);
+}
+
+/* =====================  LESSON CONTENT  ===================== */
+const LESSONS=[];
+
+/* ---------- Lesson 1 ---------- */
+LESSONS.push({
+  title:'What is a ratio?',short:'What is a ratio?',icon:'🍎',col:COL.red,
+  goal:'I can compare two quantities and describe them as part-to-part and part-to-whole.',
+  blurb:'Compare two quantities: part-to-part and part-to-whole.',
+  slides:[
+  {tag:'Warm-up',nav:'3 apples, 5 oranges',title:'What can you tell me about this picture?',
+   notes:'Project the picture of 3 apples and 5 oranges. Ask: "What can you tell me about this picture?" Collect answers (3 apples, 5 oranges, 8 fruits). Tap each idea chip as students share. Introduce: "Today we compare using ratios."',
+   html:()=>`<div class="two"><div class="card big"><div class="plate">${items({icon:'🍎'},3)}${items({icon:'🍊'},5,3)}</div></div>
+     <div><h3>🗣️ Class ideas <small>(tap a chip when students share)</small></h3>
+     <div class="chips">
+      <button class="tap"><span class="q">💭 Idea 1</span><span class="a">🍎 There are <b>3</b> apples</span></button>
+      <button class="tap"><span class="q">💭 Idea 2</span><span class="a">🍊 There are <b>5</b> oranges</span></button>
+      <button class="tap"><span class="q">💭 Idea 3</span><span class="a">🧺 <b>8</b> fruits in all</span></button>
+      <button class="tap"><span class="q">💭 Idea 4</span><span class="a">⚖️ There are <b>2 more</b> oranges than apples</span></button>
+     </div>
+     ${rv('✨ Today we compare…','<div class="banner">Today we compare using <u>ratios</u>!<small>A ratio compares two quantities.</small></div>','')}
+     </div></div>`},
+  {tag:'Teach',nav:'Real students, real ratios',title:'Compare with real people',
+   notes:'Use real objects. Call 3 students with glasses and 5 without. Ask: "How many with glasses compared to without?" Introduce part-to-part (3 to 5). Then ask: "How many with glasses compared to the whole group?" That is part-to-whole (3 to 8). Use the + / − buttons to match who is actually standing up front.',
+   html:()=>`<div class="row"><div class="qbox grow">👀 Look at the group at the front. <b>How many with glasses compared to without?</b></div></div><div id="lab" class="gap1"></div>`,
+   init:()=>Lab($('#lab'),{a:{icon:'🤓',n:3,name:'with glasses',col:COL.red},b:{icon:'😀',n:5,name:'without glasses',col:COL.yel},whole:'the whole group',steppers:true,max:10,
+     ppQ:'How many with glasses compared to without?',pwQ:'How many with glasses compared to the whole group?'})},
+  {tag:'Guided Practice',nav:'Counters on whiteboards',title:'Build it. Write it. Boards up!',
+   notes:'Teacher builds a set with counters (e.g. 4 red, 6 yellow). Students write the part-to-part ratio and the part-to-whole ratio on whiteboards. Boards up! Then tap the cards to reveal and highlight. Use the dice for a new set.',
+   html:()=>`<div class="row"><div class="qbox grow">✍️ Whiteboards: write the <b>part-to-part</b> ratio and the <b>part-to-whole</b> ratio of red counters.</div>${boardsBtn}</div><div id="lab" class="gap1"></div>`,
+   init:()=>Lab($('#lab'),{a:sp('red','red',{n:4}),b:sp('yel','yellow',{n:6}),whole:'all the counters',steppers:true,random:true,
+     ppQ:'red to yellow',pwQ:'red to all counters'})},
+  {tag:'Notebook',nav:'Make your own set',title:'Your turn: create a set',
+   notes:'Students create their own set with 2 colours of counters (or draw dots), record the part-to-part and part-to-whole ratios in words. Draw it.',
+   html:()=>`<div class="two"><div class="card"><h3>📓 In your notebook</h3>
+      <div class="checks">
+       <button class="chk">🎨 Make a set with <b>2 colours</b> of counters (or draw dots)</button>
+       <button class="chk">✏️ Draw your set in your notebook</button>
+       <button class="chk">🧩 Write the <b>part-to-part</b> ratio in words</button>
+       <button class="chk">🧩 Write the <b>part-to-whole</b> ratio in words</button></div>
+      <div class="frame gap1">The ratio of <span class="blankline"></span> to <span class="blankline"></span> is <span class="blankline"></span> to <span class="blankline"></span>. <small>(part-to-part)</small><br>The ratio of <span class="blankline"></span> to <u>all</u> is <span class="blankline"></span> to <span class="blankline"></span>. <small>(part-to-whole)</small></div></div>
+     <div><h3>💡 Need an idea? <small>(tap the dice)</small></h3><div id="lab"></div></div></div>`,
+   init:()=>Lab($('#lab'),{a:sp('red','red',{n:3}),b:sp('yel','yellow',{n:5}),cards:[],random:true,sm:true})},
+  {tag:'Exit Ticket',nav:'2 circles, 7 squares',title:'Exit ticket',
+   notes:'Project: 2 circles and 7 squares. "Write one part-to-part and one part-to-whole ratio." Collect on whiteboards.',
+   html:()=>`<div class="ticket"><div class="tq">Write <b>one part-to-part</b> ratio and <b>one part-to-whole</b> ratio.</div><div id="lab" class="gap1"></div></div>
+     <div class="row gap1">${boardsBtn}</div>
+     ${rv('👀 Show sample answers',`<b>Part-to-part:</b> 2 to 7 (circles to squares) <i>or</i> 7 to 2 (squares to circles)<br><b>Part-to-whole:</b> 2 to 9 (circles to all shapes) <i>or</i> 7 to 9 (squares to all shapes)`)}`,
+   init:()=>Lab($('#lab'),{a:sp('cir','circles',{n:2}),b:sp('sq','squares',{n:7}),cards:[]})},
+  ]});
+
+/* ---------- Lesson 2 ---------- */
+LESSONS.push({
+  title:'Drawing and writing ratios',short:'Drawing ratios',icon:'✏️',col:COL.blu,
+  goal:'I can show a ratio with a picture and write it three ways.',
+  blurb:'Show a ratio with a picture and write it three ways.',
+  slides:[
+  {tag:'Warm-up',nav:'Quick review',title:'Quick review: part-to-part',
+   notes:'Quick review: show a set on the projector; students whiteboard the part-to-part ratio. Boards up, then reveal. Use the dice for a new set.',
+   html:()=>`<div class="row"><div class="qbox grow">✍️ Write the <b>part-to-part</b> ratio of circles to squares.</div>${boardsBtn}</div><div id="lab" class="gap1"></div>`,
+   init:()=>Lab($('#lab'),{a:sp('cir','circles',{n:3}),b:sp('sq','squares',{n:5}),cards:['pp'],random:true,ppQ:'circles to squares'})},
+  {tag:'Teach',nav:'Three ways to write it',title:'One ratio, three ways to write it',
+   notes:'Model drawing a set (circles and squares), then write: "3 to 5", "3:5", and in a sentence ("The ratio of circles to squares is 3 to 5"). Tap each way to reveal. Change the picture with + / − and the writing updates.',
+   html:()=>`<div class="two"><div id="lab"></div>
+     <div><h3>✍️ Write it three ways <small>(tap to reveal)</small></h3><div class="ways">
+      <button class="tap way"><span class="q">1️⃣ In words</span><span class="a"><b id="w1"></b></span></button>
+      <button class="tap way"><span class="q">2️⃣ With a colon</span><span class="a"><b id="w2"></b></span></button>
+      <button class="tap way"><span class="q">3️⃣ In a sentence</span><span class="a"><span class="s">The ratio of circles to squares is <b id="w3"></b>.</span></span></button>
+     </div></div></div>`,
+   init:()=>Lab($('#lab'),{a:sp('cir','circles',{n:3}),b:sp('sq','squares',{n:5}),cards:[],steppers:true,
+     onchange:(a,b)=>{const s=(i,t)=>{const e=$('#'+i);if(e)e.textContent=t};s('w1',`${a} to ${b}`);s('w2',`${a} : ${b}`);s('w3',`${a} to ${b}`)}})},
+  {tag:'Teach',nav:'Tape diagrams',title:'Another picture: the tape diagram',
+   notes:'Show a tape diagram (two rows of boxes) as another picture of the same ratio. Each box is one item. Line the rows up to compare.',
+   html:()=>`<div class="qbox">📏 A <b>tape diagram</b> shows the same ratio with <b>boxes</b>. One box = one item.</div><div id="lab" class="gap1"></div>`,
+   init:()=>Lab($('#lab'),{a:sp('cir','circles',{n:3}),b:sp('sq','squares',{n:5}),cards:[],steppers:true,tape:true})},
+  {tag:'Guided Practice',nav:'Say it → draw it',title:'Say it, draw it, write it',
+   notes:'Teacher says a ratio ("2 to 6"); students draw it on whiteboards. Then teacher shows a picture; students write the ratio three ways.',
+   html:()=>`<div class="tabs"><button class="tab on" data-t="1">🗣️ I say it → you draw it</button><button class="tab" data-t="2">🖼️ I show it → you write it</button></div><div id="gp"></div>`,
+   init:()=>{
+     let mode=1,pair=[2,6];
+     const gp=$('#gp');
+     const pairs=[[2,6],[3,4],[5,2],[1,5],[4,3],[6,2],[2,5],[3,7]];
+     function newPair(){let p;do{p=pairs[rnd(0,pairs.length-1)]}while(p[0]===pair[0]&&p[1]===pair[1]);pair=p}
+     function draw(){
+       const [a,b]=pair;
+       $$('.tab',$('.slide')).forEach(t=>t.classList.toggle('on',+t.dataset.t===mode));
+       if(mode===1){
+         gp.innerHTML=`<div class="card"><div class="bigq"><small>Draw this ratio on your whiteboard (circles to squares)</small>${a} to ${b}</div>
+         <div class="row c">${boardsBtn}<button class="btn ghost" data-new="1">🎲 New ratio</button></div>
+         ${rv('👀 Show the picture',`<div class="row c">${mini(a,b,SP.cir,SP.sq)}</div>`)}</div>`;
+       }else{
+         gp.innerHTML=`<div class="card"><h3>Write the ratio of circles to squares <b>three ways</b></h3><div class="row c" style="padding:.6rem"><div class="lab-items" style="min-height:0;gap:.5rem"><div class="grp">${items(SP.cir,a)}</div><div class="grp">${items(SP.sq,b)}</div></div></div>
+         <div class="row c gap1">${boardsBtn}<button class="btn ghost" data-new="1">🎲 New picture</button></div>
+         ${rv('👀 Show the answers',`<b>${a} to ${b}</b> &nbsp;·&nbsp; <b>${a} : ${b}</b> &nbsp;·&nbsp; The ratio of circles to squares is <b>${a} to ${b}</b>.`)}</div>`;
+       }
+     }
+     $('.slide').addEventListener('click',e=>{
+       const t=e.target.closest('.tab');if(t){mode=+t.dataset.t;draw();return}
+       if(e.target.closest('[data-new]')){newPair();draw()}
+     });
+     draw();
+   },html2:null},
+  {tag:'Notebook',nav:'5 tasks',title:'Notebook tasks',
+   notes:'Four to six tasks: (a) Draw 4:3, (b) Write the ratio shown in the projected picture, (c) Create your own picture and ratio and write it three ways, (d) Error hunt: picture shows 3:5, but the writing says 5:3; students explain the mistake. (e) Challenge: tape diagram.',
+   html:()=>`<div class="grid">
+     <div class="task"><h4><i>a</i> Draw 4:3</h4><div>Circles to squares. Draw it in your notebook.</div>${rv('Check','<div class="row c">'+mini(4,3,SP.cir,SP.sq)+'</div>')}</div>
+     <div class="task"><h4><i>b</i> Write this ratio</h4><div>${mini(5,2,SP.cir,SP.sq)}</div><div class="sub">Circles to squares, three ways.</div>${rv('Check','<b>5 to 2</b> · <b>5 : 2</b><br>The ratio of circles to squares is 5 to 2.')}</div>
+     <div class="task"><h4><i>c</i> Create your own</h4><div>Make your own picture and ratio. Write it <b>three ways</b>.</div><div class="frame">words · colon · sentence</div></div>
+     <div class="task"><h4><i>d</i> 🔍 Error hunt</h4><div>${mini(3,5,SP.cir,SP.sq)}</div><div>"The ratio of circles to squares is <span class="wrong">5 : 3</span>"</div><div class="sub">What is the mistake?</div>${rv('Explain','The picture has 3 circles and 5 squares, so circles to squares is <b>3 : 5</b>. The writing flipped the <b>order</b>.')}</div>
+     <div class="task"><h4><i>e</i> ⭐ Challenge</h4><div>Draw <b>2 : 5</b> as a tape diagram.</div>${rv('Check',tape(sp('cir','circles',{n:2}),sp('sq','squares',{n:5})))}</div>
+     </div>`},
+  {tag:'Exit Ticket',nav:'Draw 1:4',title:'Exit ticket',
+   notes:'"Draw 1:4 and write it two ways."',
+   html:()=>`<div class="ticket"><div class="tq">Draw <b>1 : 4</b> and write it <b>two ways</b>.</div></div><div class="row gap1">${boardsBtn}</div>
+     ${rv('👀 Show sample answer',`<div class="row c">${mini(1,4,SP.cir,SP.sq)}</div><div class="row c gap1"><b>1 to 4</b> &nbsp;·&nbsp; <b>1 : 4</b></div>`)}`},
+  ]});
+
+/* ---------- Lesson 3 ---------- */
+LESSONS.push({
+  title:'Order matters; ratios and fractions',short:'Order matters',icon:'🔄',col:COL.pur,
+  goal:'I know 3:5 is different from 5:3, and I can compare ratios to the whole.',
+  blurb:'3:5 is not 5:3. Part-to-whole links to fractions.',
+  slides:[
+  {tag:'Warm-up',nav:'True or False?',title:'True or false?',
+   notes:'"True or False?" on whiteboards: "3:5 and 5:3 mean the same thing." Tally the hands by tapping True / False, then discuss using a picture.',
+   html:()=>`<div class="card tf"><div class="claim">“3 : 5 and 5 : 3 mean the same thing.”</div>
+     <div class="votes"><button class="vote t" data-vote><small>tap to tally hands</small>✅ True<span class="cnt">0</span></button><button class="vote f" data-vote><small>tap to tally hands</small>❌ False<span class="cnt">0</span></button></div>
+     <div class="row c gap1">${boardsBtn}<button class="btn ghost small" data-resetvote>reset tally</button></div></div>
+     ${rv('👀 Discuss with a picture',`<div class="cmp"><div><div class="row c">${mini(3,5,SP.cubeB,SP.cubeG)}</div><div class="ratio">3 blue : 5 green</div></div><div><div class="row c">${mini(5,3,SP.cubeB,SP.cubeG)}</div><div class="ratio">5 blue : 3 green</div></div></div><div style="text-align:center;margin-top:.5rem"><b>False!</b> Different pictures, different meanings. <b>Order matters.</b></div>`)}`},
+  {tag:'Teach',nav:'Flip the cubes',title:'Flip the order, flip the meaning',
+   notes:'Use two colours of cubes. Show 3 blue : 5 green. Flip the order and show why it changes the meaning.',
+   html:()=>`<div id="fl"></div>`,
+   init:()=>FlipLab($('#fl'),{a:sp('cubeB','blue cubes',{n:3}),b:sp('cubeG','green cubes',{n:5}),steppers:true})},
+  {tag:'Teach',nav:'Ratios and fractions',title:'Part-to-whole is like a fraction',
+   notes:'Link to fractions: the part-to-whole ratio 3:8 is like "3 out of 8," or 3/8. Careful: part-to-part (3:5) is not a fraction of the whole.',
+   html:()=>`<div id="lab"></div>
+     <div class="fracrow">
+      <button class="tap way"><span class="q">1️⃣ Part-to-whole ratio</span><span class="a"><b id="f1"></b></span></button>
+      <button class="tap way"><span class="q">2️⃣ Say it</span><span class="a"><b id="f2"></b></span></button>
+      <button class="tap way"><span class="q">3️⃣ Write it as a fraction</span><span class="a"><span class="frac" style="font-size:1.8rem"><i id="fn"></i><i id="fd"></i></span></span></button>
+     </div><div id="fb" class="gap1"></div>
+     ${rv('⚠️ Careful!','Blue to green is <b>part-to-part</b>, so <b id="cf1"></b> is <u>not</u> a fraction of the whole. The fraction of blue cubes is <b id="cf2"></b>.')}`,
+   init:()=>Lab($('#lab'),{a:sp('cubeB','blue',{n:3}),b:sp('cubeG','green',{n:5}),cards:[],steppers:true,sm:true,
+     onchange:(a,b)=>{const t=a+b,s=(i,x)=>{const e=$('#'+i);if(e)e.textContent=x};
+       s('f1',`${a} to ${t}`);s('f2',`${a} out of ${t}`);s('fn',a);s('fd',t);s('cf1',`${a}:${b}`);s('cf2',`${a}/${t}`);
+       const fb=$('#fb');if(fb)fb.innerHTML=fbar(a,t,COL.blu)}})},
+  {tag:'Guided Practice',nav:'Lunch problem',title:'Our class: lunch ratios',
+   notes:'Project: "In our class, 12 students bring lunch and 10 buy lunch." Students write the ratio of lunch-bringers to lunch-buyers, then reverse it and explain the difference. Use + / − to match your own class.',
+   html:()=>`<div class="row"><div class="qbox grow">In our class, <b>12</b> students bring lunch and <b>10</b> buy lunch. Write the ratio of <b>bringers to buyers</b>, then reverse it.</div>${boardsBtn}</div><div id="fl" class="gap1"></div>`,
+   init:()=>FlipLab($('#fl'),{a:{icon:'🥪',n:12,name:'bring lunch',col:COL.org},b:{icon:'🍽️',n:10,name:'buy lunch',col:COL.blu},steppers:true,max:20,sm:true,cover:true})},
+  {tag:'Notebook',nav:'Short contexts',title:'Order matters in real life',
+   notes:'Compare ratios in short contexts (pets, sports, books). Include "Which ratio shows more blue than red?" questions. Students write one sentence explaining why order matters.',
+   html:()=>`<div class="grid g2">
+     <div class="task"><h4><i>🐕</i> Pets</h4><div>6 dogs and 4 cats. Write <b>dogs to cats</b>, then <b>cats to dogs</b>.</div>${rv('Check','<b>6 : 4</b> and <b>4 : 6</b>. Same numbers, different meaning!')}</div>
+     <div class="task"><h4><i>⚽</i> Sports</h4><div>5 soccer balls and 9 basketballs. Write <b>basketballs to soccer balls</b>.</div>${rv('Check','<b>9 : 5</b> (basketballs first!)')}</div>
+     <div class="task"><h4><i>📚</i> Books</h4><div>8 fiction and 3 non-fiction. Write <b>fiction to all books</b> (part-to-whole).</div>${rv('Check','<b>8 : 11</b> — that is “8 out of 11”.')}</div>
+     <div class="task"><h4><i>🔵</i> Which shows more blue than red?</h4><div class="opts"><button class="opt" data-ok="0">3 blue : 7 red</button><button class="opt" data-ok="1">7 blue : 3 red</button></div><div class="sub">Tap your choice.</div></div>
+     </div>
+     <div class="frame gap1">✏️ One sentence: <b>Order matters because</b> <span class="blankline" style="min-width:24rem"></span></div>`},
+  {tag:'Exit Ticket',nav:'Cats and dogs',title:'Exit ticket',
+   notes:'"There are 4 cats and 7 dogs. Write the ratio of dogs to cats."',
+   html:()=>`<div class="ticket"><div class="tq">There are <b>4 cats</b> and <b>7 dogs</b>.<br>Write the ratio of <b>dogs to cats</b>.</div><div class="row c gap1" style="font-size:1rem">${items({icon:'🐱'},4)}<span class="sp" style="width:1rem"></span>${items({icon:'🐶'},7,4)}</div></div>
+     <div class="row gap1">${boardsBtn}</div>
+     ${rv('👀 Show answer','<b>7 : 4</b> (7 to 4) — dogs first!<div class="sub">4 : 7 would be cats to dogs.</div>')}`},
+  ]});
+
+/* ---------- Lesson 4 ---------- */
+LESSONS.push({
+  title:'Equivalent ratios and ratio tables',short:'Equivalent ratios',icon:'🟰',col:COL.grn,
+  goal:'I can make equivalent ratios by multiplying or dividing both parts by the same number.',
+  blurb:'Multiply or divide both parts by the same number.',
+  slides:[
+  {tag:'Warm-up',nav:'Equivalent fractions',title:'Remember equivalent fractions?',
+   notes:'Remind students of equivalent fractions (1/2 = 2/4). Ask: "Could ratios do the same?"',
+   html:()=>`<div class="card"><div class="row" style="gap:1.2rem;align-items:center"><span class="frac" style="font-size:2.4rem"><i>1</i><i>2</i></span><div class="grow">${fbar(1,2,COL.grn)}</div></div>
+     <div class="row" style="gap:1.2rem;align-items:center;margin-top:.6rem"><span class="frac" style="font-size:2.4rem"><i>2</i><i>4</i></span><div class="grow">${fbar(2,4,COL.grn)}</div></div>
+     <div class="row" style="gap:1.2rem;align-items:center;margin-top:.6rem"><span class="frac" style="font-size:2.4rem"><i>4</i><i>8</i></span><div class="grow">${fbar(4,8,COL.grn)}</div></div>
+     <div class="bigq" style="font-size:2.4rem">1/2 = 2/4 = 4/8 <small>same amount, different names</small></div></div>
+     <div class="qbox gap1">🤔 <b>Could ratios do the same?</b></div>
+     ${rv('👀 Let’s find out',`<b>Yes!</b> 1 : 2 = 2 : 4 = 4 : 8 — <b>multiply both parts</b> by the same number.`)}`},
+  {tag:'Teach',nav:'Build and double',title:'Build it. Double it. Triple it.',
+   notes:'Build 1 red : 2 blue with counters. Double the group: 2 red : 4 blue. Triple it: 3 : 6. Record in a ratio table. Show that the relationship stays the same. Switch the starting ratio with the chips.',
+   html:()=>`<div id="eq"></div>`,
+   init:()=>Equiv($('#eq'),{bases:[[1,2],[2,3],[3,4]],A:sp('red','red'),B:sp('blu','blue'),unit:'group',max:6})},
+  {tag:'Teach',nav:'Scale down',title:'Going the other way: divide!',
+   notes:'Show a "scale down" example: divide both parts by the same number: 8:12 → 4:6 → 2:3. Stop when you cannot divide any more (simplest form).',
+   html:()=>`<div id="sd"></div>`,
+   init:()=>ScaleDown($('#sd'))},
+  {tag:'Guided Practice',nav:'Find equivalents',title:'Equivalent or not?',
+   notes:'Whiteboards. Project "2:3, find two equivalent ratios." Then: "Is 4:6 equivalent to 2:3? How do you know?" Use the checker on the right to test any two ratios.',
+   html:()=>`<div class="two"><div><div class="card"><h3>✍️ Find <b>two</b> equivalent ratios</h3><div class="chiprow" id="bchips"></div><div id="task"></div></div></div>
+     <div class="card"><h3>🔎 Equivalent checker</h3><div class="chk-in"><input id="ia" type="number" value="4" min="1"> : <input id="ib" type="number" value="6" min="1"> <span>=?</span> <input id="ic" type="number" value="2" min="1"> : <input id="id" type="number" value="3" min="1"></div><div class="verdict" id="vd"></div></div></div>`,
+   init:()=>{
+     const bases=[[2,3],[1,4],[3,5],[5,2]];let bi=0;
+     const chips=$('#bchips'),task=$('#task');
+     function draw(){
+       const [a,b]=bases[bi];
+       chips.innerHTML=bases.map((x,i)=>`<button class="chip ${i===bi?'on':''}" data-bi="${i}">${x[0]}:${x[1]}</button>`).join('');
+       task.innerHTML=`<div class="bigq">${a} : ${b}</div><div class="row c">${boardsBtn}</div>${rv('👀 Show some',`<div class="row c" style="font-family:var(--head);font-size:1.9rem">${[2,3,4,5].map(k=>`<span>${a*k}:${b*k}</span>`).join(' · ')}</div><div class="sub" style="text-align:center">multiply both parts by 2, 3, 4, 5…</div>`)}`;
+     }
+     chips.addEventListener('click',e=>{const c=e.target.closest('[data-bi]');if(c){bi=+c.dataset.bi;draw()}});
+     function check(){
+       const [a,b,c,d]=['ia','ib','ic','id'].map(i=>+$('#'+i).value);const v=$('#vd');
+       if(![a,b,c,d].every(x=>x>0)){v.className='verdict';v.textContent='Type four numbers bigger than 0.';return}
+       const eq=a*d===b*c;
+       if(eq){
+         let how;
+         if(c%a===0)how=`${a} × ${c/a} = ${c} and ${b} × ${c/a} = ${d}`;
+         else if(a%c===0)how=`${a} ÷ ${a/c} = ${c} and ${b} ÷ ${a/c} = ${d}`;
+         else how=`both parts change by the same factor (${c}/${a})`;
+         v.className='verdict yes';v.innerHTML=`✅ <b>Yes, equivalent!</b> ${how}.`;
+       }else{
+         v.className='verdict no';v.innerHTML=`❌ <b>Not equivalent.</b> ${a}→${c} changes by ×${+(c/a).toFixed(2)}, but ${b}→${d} changes by ×${+(d/b).toFixed(2)}. The multipliers must match.`;
+       }
+     }
+     $$('.chk-in input').forEach(i=>i.addEventListener('input',check));
+     draw();check();
+   }},
+  {tag:'Notebook',nav:'Tables and scaling',title:'Notebook tasks',
+   notes:'Complete tables the student draws (e.g. 1:3, 2:__, 3:__, __:12). Include one "scale down" question (divide: 8:12 → 4:6 → 2:3). Include one "odd one out" question.',
+   html:()=>`<div class="grid g2">
+     <div class="task"><h4><i>1</i> Complete the table</h4>${rv('Check','', rtab([{n:'red',col:COL.red,v:[1,2,3,4],blank:[3]},{n:'blue',col:COL.blu,v:[3,6,9,12],blank:[1,2]}],{corner:'ratio',heads:['1st','2nd','3rd','4th']}))}</div>
+     <div class="task"><h4><i>2</i> Scale down</h4><div class="dir">8:12 <span class="arr">÷ 2</span> <span class="wrong" style="text-decoration:none">__ : __</span> <span class="arr">÷ 2</span> <span style="color:var(--mute)">__ : __</span></div>${rv('Check','<div class="dir">8:12 <span class="arr">÷ 2</span> <b>4:6</b> <span class="arr">÷ 2</span> <b>2:3</b></div>')}</div>
+     <div class="task"><h4><i>3</i> Odd one out</h4><div class="opts"><button class="opt" data-ok="0">2 : 3</button><button class="opt" data-ok="0">4 : 6</button><button class="opt" data-ok="0">6 : 9</button><button class="opt" data-ok="1">5 : 8</button></div><div class="sub">Which is NOT equivalent to the others?</div></div>
+     <div class="task"><h4><i>4</i> ⭐ Your own table</h4><div>Pick any ratio. Make a table with <b>4 equivalent ratios</b>. Then scale one of them down.</div></div>
+     </div>`},
+  {tag:'Exit Ticket',nav:'Equivalent to 1:5',title:'Exit ticket',
+   notes:'"Write two ratios equivalent to 1:5."',
+   html:()=>`<div class="ticket"><div class="tq">Write <b>two ratios</b> equivalent to <b>1 : 5</b>.</div></div><div class="row gap1">${boardsBtn}</div>
+     ${rv('👀 Show possible answers',`<div class="row c">${rtab([{n:'part A',col:COL.red,v:[1,2,3,4,5]},{n:'part B',col:COL.blu,v:[5,10,15,20,25]}],{corner:''})}</div><div class="sub" style="text-align:center">Any of 2:10, 3:15, 4:20, 5:25 … works!</div>`)}`},
+  ]});
+
+/* ---------- Lesson 5 ---------- */
+const PROBS=[
+  {lvl:'⭐',text:'A bracelet uses <b>2 red</b> beads for every <b>3 blue</b> beads. How many blue beads are needed for <b>6 red</b> beads?',
+   rows:[{n:'red',col:COL.red,v:[2,4,6]},{n:'blue',col:COL.blu,v:[3,6,9]}],hl:2,ans:'<b>9 blue beads</b>'},
+  {lvl:'⭐⭐',text:'A smoothie uses <b>2 scoops of yogurt</b> to <b>5 scoops of berries</b>. How many scoops of berries for <b>8 scoops of yogurt</b>?',
+   rows:[{n:'yogurt',col:COL.org,v:[2,4,6,8]},{n:'berries',col:COL.pur,v:[5,10,15,20]}],hl:3,ans:'<b>20 scoops of berries</b>'},
+  {lvl:'⭐⭐⭐',text:'The ratio of red to blue marbles is <b>3 : 5</b>. There are <b>24 marbles in all</b>. How many marbles are red?',
+   rows:[{n:'red',col:COL.red,v:[3,6,9]},{n:'blue',col:COL.blu,v:[5,10,15]},{n:'all',col:COL.ink||'#1f2547',v:[8,16,24]}],hl:2,ans:'<b>9 red marbles</b> (and 15 blue)'},
+];
+LESSONS.push({
+  title:'Solving ratio problems',short:'Solving problems',icon:'🧩',col:COL.org,
+  goal:'I can use ratios to solve real problems.',
+  blurb:'Draw it, make a table, check it. Mid-unit check.',
+  slides:[
+  {tag:'Warm-up',nav:'Juice recipe',title:'Juice recipe',
+   notes:'Recipe: "1 cup of juice to 2 cups of water. How much water for 3 cups of juice?" Model with a table (add one batch at a time).',
+   html:()=>`<div class="row"><div class="qbox grow">🧃 <b>1 cup of juice to 2 cups of water.</b> How much water for <b>3 cups of juice</b>?</div>${boardsBtn}</div><div id="eq" class="gap1"></div>`,
+   init:()=>Equiv($('#eq'),{bases:[[1,2]],A:sp('juice','juice'),B:sp('water','water'),unit:'batch',max:6})},
+  {tag:'Teach',nav:'Draw · Table · Check',title:'Three steps to solve it',
+   notes:'Teach a simple 3-step problem approach: (1) Draw it, (2) Make a table, (3) Check it makes sense. Tap Next step to reveal each one.',
+   html:()=>`<div class="qbox">🎨 Maya mixes <b>2 scoops of blue</b> paint with <b>3 scoops of yellow</b>. How much yellow for <b>6 scoops of blue</b>?</div>
+     <div class="steps3 gap1">
+      <div class="stepcard" id="s1"><h4><i>1</i> Draw it</h4><p>One batch, then keep adding batches until blue = 6.</p><div class="row" style="gap:.4rem;margin-top:.5rem">${[0,1,2].map(i=>`<span class="gbub" style="animation:none">${items(SP.blu,2)}${items(SP.yel,3)}</span>`).join('')}</div></div>
+      <div class="stepcard locked" id="s2"><h4><i>2</i> Make a table</h4><div style="margin-top:.4rem">${rtab([{n:'blue',col:COL.blu,v:[2,4,6]},{n:'yellow',col:'#d9a000',v:[3,6,9]}],{hl:2,corner:'batches'})}</div></div>
+      <div class="stepcard locked" id="s3"><h4><i>3</i> Check it</h4><p>6 blue = 3 groups of 2. 3 groups of 3 = <b>9 yellow</b>. Still <b>2 blue for every 3 yellow</b> ✅. Yellow is bigger than blue, just like 3 is bigger than 2. Makes sense!</p></div>
+     </div>
+     <div class="row c gap1"><button class="btn" id="nx">Next step ▶</button><button class="btn ghost" id="rs">↺ Restart</button></div>`,
+   init:()=>{
+     let n=1;const c=[$('#s1'),$('#s2'),$('#s3')];
+     const draw=()=>c.forEach((e,i)=>e.classList.toggle('locked',i>=n));
+     $('#nx').onclick=()=>{if(n<3){n++;draw();burst(...centerOf(c[n-1]),12)}else toast('All three steps done! ✅')};
+     $('#rs').onclick=()=>{n=1;draw()};
+   }},
+  {tag:'Guided Practice',nav:'3 problems',title:'Three problems, getting trickier',
+   notes:'Project 3 problems of increasing difficulty. Students solve on whiteboards; share strategies. Reveal the table after boards are up.',
+   html:()=>`<div class="tabs"><button class="tab on" data-p="0">Problem 1 ⭐</button><button class="tab" data-p="1">Problem 2 ⭐⭐</button><button class="tab" data-p="2">Problem 3 ⭐⭐⭐</button></div><div id="pb"></div>`,
+   init:()=>{
+     let p=0;const pb=$('#pb');
+     function draw(){
+       const q=PROBS[p];
+       $$('.tab',$('.slide')).forEach(t=>t.classList.toggle('on',+t.dataset.p===p));
+       pb.innerHTML=`<div class="card"><div class="prob">${q.text}</div><div class="row gap1">${boardsBtn}<span class="hint">Draw it · Make a table · Check it</span></div>
+        ${rv('👀 Show the solution',`<div class="row c">${rtab(q.rows,{hl:q.hl,corner:'batches'})}</div><div style="text-align:center;font-size:1.4rem;margin-top:.3rem">Answer: ${q.ans}</div>`)}</div>`;
+     }
+     $('.slide').addEventListener('click',e=>{const t=e.target.closest('[data-p]');if(t){p=+t.dataset.p;draw()}});
+     draw();
+   }},
+  {tag:'Notebook',nav:'4 problems',title:'Notebook problems',
+   notes:'4 problems. At least one missing-value, one with a part-to-whole ratio, and one "create your own problem".',
+   html:()=>`<div class="grid g2">
+     <div class="task"><h4><i>1</i> Missing value</h4><div>A paint mix uses <b>3 cans of white</b> for every <b>2 cans of blue</b>. How many cans of white for <b>8 cans of blue</b>?</div>${rv('Check',rtab([{n:'blue',col:COL.blu,v:[2,4,6,8]},{n:'white',col:'#8a8fae',v:[3,6,9,12]}],{hl:3,corner:'batches'})+'<b>12 cans of white</b>')}</div>
+     <div class="task"><h4><i>2</i> Part-to-whole</h4><div>A garden has tulips and roses in the ratio <b>2 : 3</b>. There are <b>15 flowers in all</b>. How many are tulips?</div>${rv('Check',rtab([{n:'tulips',col:COL.red,v:[2,4,6]},{n:'roses',col:COL.grn,v:[3,6,9]},{n:'all',col:'#1f2547',v:[5,10,15]}],{hl:2,corner:'batches'})+'<b>6 tulips</b>')}</div>
+     <div class="task"><h4><i>3</i> Sports</h4><div>A team wins <b>3 games</b> for every <b>2 games</b> it loses. It lost <b>10</b> games. How many did it win?</div>${rv('Check',rtab([{n:'wins',col:COL.grn,v:[3,6,9,12,15]},{n:'losses',col:COL.red,v:[2,4,6,8,10]}],{hl:4,corner:'batches'})+'<b>15 wins</b>')}</div>
+     <div class="task"><h4><i>4</i> ⭐ Create your own</h4><div>Write a ratio problem for a partner.</div><div class="frame">For every <span class="blankline"></span> there are <span class="blankline"></span>. If there are <span class="blankline"></span>, how many <span class="blankline"></span>?</div><div class="sub">Solve it with a table, then swap!</div></div>
+     </div>`},
+  {tag:'Mid-Unit Check',nav:'3 questions + groups',title:'Mid-unit check',
+   notes:'Mid-unit check (exit ticket in notebook): 3 projected questions (draw a ratio, write a ratio three ways, one equivalent ratio). Use results to plan small groups for Lesson 6. Use the tally to count how many students are Got it / Almost / Need support.',
+   html:()=>`<div class="two" style="grid-template-columns:1.7fr 1fr"><div class="grid" style="grid-template-columns:1fr;gap:.7rem">
+      <div class="task"><h4><i>1</i> Draw the ratio <b>3 : 2</b> (circles to squares).</h4>${rv('Check','<div class="row c">'+mini(3,2,SP.cir,SP.sq)+'</div>')}</div>
+      <div class="task"><h4><i>2</i> Write this ratio three ways</h4><div>${mini(4,6,SP.cir,SP.sq)}</div>${rv('Check','<b>4 to 6</b> · <b>4 : 6</b> · The ratio of circles to squares is 4 to 6.')}</div>
+      <div class="task"><h4><i>3</i> Write one ratio equivalent to <b>3 : 4</b>.</h4>${rv('Check','6 : 8 &nbsp;·&nbsp; 9 : 12 &nbsp;·&nbsp; 12 : 16 &nbsp;·&nbsp; 15 : 20 …')}</div>
+     </div>
+     <div class="card"><h3>👥 Plan small groups <small>(tally for Lesson 6)</small></h3><div class="tally">
+       <div class="tallyrow"><span>🟢 Got it</span><button data-t="0" data-d="-1">−</button><output>0</output><button data-t="0" data-d="1">+</button></div>
+       <div class="tallyrow"><span>🟡 Almost</span><button data-t="1" data-d="-1">−</button><output>0</output><button data-t="1" data-d="1">+</button></div>
+       <div class="tallyrow"><span>🔴 Needs support</span><button data-t="2" data-d="-1">−</button><output>0</output><button data-t="2" data-d="1">+</button></div></div>
+       <div class="hint gap1">Tip: group students who are 🟡 or 🔴 for a mini-lesson using counters and tape diagrams.</div></div></div>`,
+   init:()=>{
+     $('.tally').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=$$('.tallyrow output')[+b.dataset.t];o.textContent=Math.max(0,+o.textContent+Number(b.dataset.d))});
+   }},
+  ]});
+
+/* =====================  STATE + RENDER  ===================== */
+const S={l:0,s:0,notes:false};
+const stage=$('#stage');
+const lessonAll=n=>{
+  const L=LESSONS[n-1];
+  if(!L.all){
+    L.all=[{tag:'Lesson '+n,nav:'Goal and plan',title:L.title,intro:true,notes:'Read the goal together, then tap any part of the plan to jump to it. Shortcuts: ← → to move, P pen, T timer, B boards up, N notes.',html:()=>introHTML(L,n)},...L.slides];
+  }
+  return L.all;
+};
+function introHTML(L,n){
+  return `<div class="intro"><div><div class="bignum" style="background:${L.col}">${n}</div></div>
+   <div><div class="goalbubble"><small>🎯 Our goal today</small><p>${L.goal}</p></div>
+   <div class="agenda"><small>TODAY'S PLAN — tap to jump</small>${L.slides.map((x,i)=>`<button class="ag" data-go="${i+1}"><span class="pill" data-t="${x.tag}">${x.tag}</span><span>${x.nav}</span></button>`).join('')}</div></div></div>`;
+}
+function homeHTML(){
+  return `<div class="home"><div class="hero"><div class="shapes">${['red','yel','blu','grn','pur','org'].map((c,i)=>`<i class="${i%2?'':'x'}" style="--i:${i};background:${COL[c]};border-radius:${i%2?'.3rem':'50%'}"></i>`).join('')}</div><h1>Ratios</h1><p>Compare · Draw · Write · Solve</p></div>
+   <div class="lcards">${LESSONS.map((L,i)=>`<button class="lcard" data-l="${i+1}" style="--c:${L.col}"><span class="n">LESSON ${i+1}</span><span class="e">${L.icon}</span><h4>${L.title}</h4><p>${L.blurb}</p></button>`).join('')}</div>
+   <div class="keys"><kbd>←</kbd> <kbd>→</kbd> move &nbsp; <kbd>1</kbd>–<kbd>5</kbd> lessons &nbsp; <kbd>P</kbd> pen &nbsp; <kbd>T</kbd> timer &nbsp; <kbd>B</kbd> boards up &nbsp; <kbd>N</kbd> teacher notes &nbsp; <kbd>F</kbd> full screen</div></div>`;
+}
+function go(l,s=0){
+  S.l=l;S.s=s;render();
+}
+function render(){
+  clearInk();
+  const tabs=$('#tabs');
+  const L=S.l?LESSONS[S.l-1]:null;
+  document.body.style.setProperty('--acc',L?L.col:COL.red);
+  tabs.innerHTML=LESSONS.map((x,i)=>`<button class="ltab ${S.l===i+1?'on':''}" style="--c:${x.col}" data-l="${i+1}"><b>${i+1}</b><em>${x.short}</em></button>`).join('');
+  const dots=$('#dots');
+  if(!S.l){
+    stage.innerHTML=homeHTML();
+    dots.innerHTML='';$('#where').textContent='Unit overview';
+    $('#prev').disabled=true;$('#next').textContent='Start Lesson 1 ▶';
+    $('#notes').innerHTML='<small>Teacher notes</small>Choose a lesson to begin. Everything is built to be projected: tap, reveal and build live.';
+  }else{
+    const all=lessonAll(S.l),sl=all[S.s];
+    const html=typeof sl.html==='function'?sl.html():sl.html;
+    stage.innerHTML=`<section class="slide"><div class="shead"><span class="pill" data-t="${sl.tag}">${sl.tag}</span><h1>${sl.title}</h1></div>${html}</section>`;
+    if(sl.init)sl.init();
+    dots.innerHTML=all.map((x,i)=>`<button class="dot ${i===S.s?'on':i<S.s?'done':''}" data-go="${i}" title="${x.tag}: ${x.nav}"></button>`).join('');
+    $('#where').textContent=`Lesson ${S.l} · ${sl.tag} · ${S.s+1}/${all.length}`;
+    $('#prev').disabled=false;
+    $('#next').textContent=(S.s===all.length-1&&S.l<5)?`Lesson ${S.l+1} ▶`:(S.s===all.length-1?'🎉 Done':'Next ▶');
+    $('#notes').innerHTML=`<small>🧑‍🏫 Teacher notes</small>${sl.notes||''}`;
+  }
+  stage.scrollTop=0;
+}
+function next(){
+  if(S.l===0){go(1,0);return}
+  const all=lessonAll(S.l);
+  if(S.s<all.length-1)go(S.l,S.s+1);
+  else if(S.l<5)go(S.l+1,0);
+  else{burst(innerWidth/2,innerHeight/2,50);toast('🎉 That’s Lesson 5 — great unit!')}
+}
+function prev(){
+  if(S.l===0)return;
+  if(S.s>0)go(S.l,S.s-1);
+  else if(S.l>1)go(S.l-1,lessonAll(S.l-1).length-1);
+  else go(0,0);
+}
+
+/* =====================  events  ===================== */
+$('#next').onclick=next;$('#prev').onclick=prev;
+document.addEventListener('click',e=>{
+  const l=e.target.closest('[data-l]');
+  if(l&&(l.closest('#tabs')||l.closest('.logo')||l.closest('.lcards'))){go(+l.dataset.l,0);return}
+  const g=e.target.closest('[data-go]');
+  if(g&&S.l){go(S.l,+g.dataset.go);return}
+  if(e.target.closest('[data-act="boards"]')){boardsUp();return}
+  const rb=e.target.closest('.reveal-btn');
+  if(rb){
+    const w=rb.closest('.rv-wrap');w.classList.toggle('show');
+    const on=w.classList.contains('show');
+    rb.textContent=on?'🙈 Hide':rb.dataset.show;
+    if(on)burst(...centerOf(rb),14);
+    return;
+  }
+  const tp=e.target.closest('.tap');
+  if(tp){tp.classList.toggle('on');if(tp.classList.contains('on'))burst(...centerOf(tp),8);return}
+  const ck=e.target.closest('.chk');
+  if(ck){ck.classList.toggle('on');if(ck.classList.contains('on'))burst(...centerOf(ck),8);return}
+  const op=e.target.closest('.opt');
+  if(op){
+    const grp=op.closest('.opts');if(grp.dataset.done)return;
+    if(op.dataset.ok==='1'){op.classList.add('good');grp.dataset.done=1;burst(...centerOf(op),24)}
+    else{op.classList.remove('bad');void op.offsetWidth;op.classList.add('bad')}
+    return;
+  }
+  const vt=e.target.closest('[data-vote]');
+  if(vt){const c=$('.cnt',vt);c.textContent=+c.textContent+1;return}
+  if(e.target.closest('[data-resetvote]')){$$('.vote .cnt').forEach(c=>c.textContent=0)}
+});
+
+/* tools */
+const tm={total:120,left:120,iv:null};
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function tdraw(){$('#tdisp').textContent=fmt(tm.left);$('#timer').classList.toggle('warn',tm.left<=10&&tm.left>0)}
+function tset(s){clearInterval(tm.iv);tm.iv=null;tm.total=tm.left=s;tdraw();$('#tgo').textContent='▶'}
+function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)();[0,.3,.6].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.2,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.25);o.start(c.currentTime+t);o.stop(c.currentTime+t+.26)})}catch(e){}}
+function ttoggle(){
+  if(tm.iv){clearInterval(tm.iv);tm.iv=null;$('#tgo').textContent='▶';return}
+  if(tm.left<=0)tm.left=tm.total;
+  $('#tgo').textContent='⏸';
+  tm.iv=setInterval(()=>{tm.left--;tdraw();if(tm.left<=0){clearInterval(tm.iv);tm.iv=null;$('#tgo').textContent='▶';beep();const t=$('#timer');t.classList.add('done');setTimeout(()=>t.classList.remove('done'),2600)}},1000);
+}
+$('#timer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m)tset(+b.dataset.m);else if(b.id==='tgo')ttoggle();else if(b.id==='trs')tset(tm.total)});
+function toggleTool(id,btn){const el=$(id);const on=el.classList.toggle('hidden');$(btn).classList.toggle('on',!on);return !on}
+const doTimer=()=>toggleTool('#timer','#bTimer');
+const doNotes=()=>{S.notes=toggleTool('#notes','#bNotes')};
+$('#bTimer').onclick=doTimer;$('#bNotes').onclick=doNotes;$('#bBoards').onclick=boardsUp;
+
+/* pen */
+const cv=$('#ink'),cx=cv.getContext('2d');
+const pen={on:false,color:COL.red,erase:false,down:false,x:0,y:0};
+function fit(){cv.width=innerWidth;cv.height=innerHeight}
+function clearInk(){cx.clearRect(0,0,cv.width,cv.height)}
+addEventListener('resize',fit);fit();
+function doPen(){pen.on=toggleTool('#pen','#bPen');document.body.classList.toggle('pen',pen.on)}
+$('#bPen').onclick=doPen;
+$('#pen').addEventListener('click',e=>{
+  const c=e.target.closest('.pc');
+  if(c){pen.color=c.dataset.c;pen.erase=false;$$('.pc').forEach(x=>x.classList.toggle('on',x===c));$('#eraser').classList.remove('on');return}
+  if(e.target.closest('#eraser')){pen.erase=!pen.erase;e.target.closest('#eraser').style.background=pen.erase?'#fde68a':'#fff'}
+  if(e.target.closest('#clearInk'))clearInk();
+});
+cv.addEventListener('pointerdown',e=>{pen.down=true;pen.x=e.clientX;pen.y=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{
+  if(!pen.down)return;
+  cx.lineCap='round';cx.lineJoin='round';
+  cx.globalCompositeOperation=pen.erase?'destination-out':'source-over';
+  cx.strokeStyle=pen.color;cx.lineWidth=remPx()*(pen.erase?2.4:.32);
+  cx.beginPath();cx.moveTo(pen.x,pen.y);cx.lineTo(e.clientX,e.clientY);cx.stroke();
+  pen.x=e.clientX;pen.y=e.clientY;
+});
+['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>pen.down=false));
+
+/* fullscreen */
+function doFull(){
+  try{
+    if(document.fullscreenElement){document.exitFullscreen();return}
+    const p=document.documentElement.requestFullscreen();
+    if(p&&p.catch)p.catch(()=>toast('Full screen is blocked here. Press F11 in your browser, or open the Google Site in Preview.'));
+  }catch(err){toast('Full screen is blocked here. Press F11 in your browser, or open the Google Site in Preview.')}
+}
+$('#bFull').onclick=doFull;
+
+/* keyboard */
+document.addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key;
+  if(k==='ArrowRight'||k==='PageDown'){e.preventDefault();next()}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();prev()}
+  else if(k==='p'||k==='P')doPen();
+  else if(k==='t'||k==='T')doTimer();
+  else if(k==='n'||k==='N')doNotes();
+  else if(k==='b'||k==='B')boardsUp();
+  else if(k==='f'||k==='F')doFull();
+  else if(k==='a'||k==='A')toggleAnswers();
+  else if(k==='h'||k==='H')go(0,0);
+  else if(/^[1-5]$/.test(k))go(+k,0);
+  else if(k==='Escape'){const o=$('#bu');if(o)o.remove()}
+});
+
+/* show / hide every answer on the current slide */
+const CLOSED='.rv-wrap:not(.show)>.reveal-btn,.tap:not(.on),.rcard:not(.on),.fl-read.cov';
+const OPEN='.rv-wrap.show>.reveal-btn,.tap.on,.rcard.on';
+const ansBtn=$('#answers');
+function syncAnswers(){
+  ansBtn.classList.toggle('hidden',!$(CLOSED,stage)&&!$(OPEN,stage));
+  ansBtn.textContent=$(CLOSED,stage)?'Show answers':'Hide answers';
+}
+function toggleAnswers(){
+  const sel=$(CLOSED,stage)?CLOSED:OPEN;
+  for(let i=0,el;i<30&&(el=$(sel,stage));i++)el.click();
+}
+ansBtn.onclick=toggleAnswers;
+new MutationObserver(syncAnswers).observe(stage,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+
+render();
+syncAnswers();
+})();
+</script>
+</body>
+</html>
