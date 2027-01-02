@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cartesian Explorer | Math Interactives</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #FFFBF0;
+    --card: #FFFFFF;
+    --x-color: #FF5757;
+    --y-color: #00B4A6;
+    --point-color: #7C3AED;
+    --accent: #FFB830;
+    --text: #2D2D2D;
+    --muted: #777;
+    --grid: #EEE;
+    --shadow: 0 8px 32px rgba(0,0,0,0.10);
+  }
+
+  body {
+    background: var(--bg);
+    font-family: 'Nunito', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 40px;
+  }
+
+  /* ── HEADER ─────────────────────────────────────────── */
+  header {
+    width: 100%;
+    background: linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%);
+    color: #fff;
+    text-align: center;
+    padding: 22px 20px 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 80% 50%, rgba(255,255,255,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    letter-spacing: 1px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  header p {
+    font-size: 0.95rem;
+    opacity: 0.85;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  .star-deco { font-size: 1.3rem; display: inline-block; animation: spin 6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── MAIN LAYOUT ─────────────────────────────────────── */
+  .main {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 28px 20px 0;
+    width: 100%;
+    max-width: 1100px;
+  }
+
+  /* ── GRAPH CARD ──────────────────────────────────────── */
+  .graph-card {
+    background: var(--card);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    flex: 1 1 460px;
+    min-width: 300px;
+  }
+
+  canvas {
+    border-radius: 10px;
+    display: block;
+    width: 100%;
+    max-width: 500px;
+    height: auto;
+    cursor: crosshair;
+  }
+
+  .zoom-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .zoom-label { font-weight: 700; font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .zoom-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 2.5px solid #DDD;
+    background: #fff;
+    font-size: 1.3rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    color: var(--text);
+    line-height: 1;
+  }
+  .zoom-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; transform: scale(1.1); }
+  .zoom-val {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    color: var(--text);
+    min-width: 90px;
+    text-align: center;
+  }
+
+  /* ── CONTROL PANEL ───────────────────────────────────── */
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1 1 280px;
+    min-width: 260px;
+    max-width: 340px;
+  }
+
+  .section-card {
+    background: var(--card);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 20px;
+  }
+
+  .section-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot-x { width: 12px; height: 12px; border-radius: 50%; background: var(--x-color); display: inline-block; }
+  .dot-y { width: 12px; height: 12px; border-radius: 50%; background: var(--y-color); display: inline-block; }
+  .dot-p { width: 12px; height: 12px; border-radius: 50%; background: var(--point-color); display: inline-block; }
+
+  .input-group { display: flex; flex-direction: column; gap: 8px; }
+  .input-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+  }
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .eq-label {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.5rem;
+  }
+  .eq-label.x { color: var(--x-color); }
+  .eq-label.y { color: var(--y-color); }
+
+  input[type="number"] {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 1.5rem;
+    font-family: 'Fredoka One', cursive;
+    border-radius: 12px;
+    border: 2.5px solid #EEE;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    background: #FAFAFA;
+    color: var(--text);
+    -moz-appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+  input[type="number"].x-input:focus { border-color: var(--x-color); box-shadow: 0 0 0 3px rgba(255,87,87,0.15); }
+  input[type="number"].y-input:focus { border-color: var(--y-color); box-shadow: 0 0 0 3px rgba(0,180,166,0.15); }
+
+  .hint-text {
+    font-size: 0.83rem;
+    color: var(--muted);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ── STEP STATUS ─────────────────────────────────────── */
+  .step-list { display: flex; flex-direction: column; gap: 10px; }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #F7F7F7;
+    font-size: 0.88rem;
+    font-weight: 700;
+    transition: all 0.3s;
+    border: 2px solid transparent;
+    opacity: 0.5;
+  }
+  .step.active { opacity: 1; }
+  .step.active.step-x { background: #FFF0F0; border-color: #FFCACA; color: var(--x-color); }
+  .step.active.step-y { background: #F0FDFC; border-color: #B2EEE9; color: var(--y-color); }
+  .step.active.step-p { background: #F5F0FF; border-color: #D8C8FF; color: var(--point-color); }
+  .step-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+  /* ── BIG POINT DISPLAY ───────────────────────────────── */
+  .point-display {
+    text-align: center;
+    padding: 8px 0 4px;
+  }
+  .point-coords {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.6rem;
+    color: var(--point-color);
+    letter-spacing: 1px;
+    line-height: 1.1;
+    transition: all 0.3s;
+  }
+  .point-sub {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .celebrate {
+    font-size: 1.4rem;
+    animation: pop 0.5s ease both;
+    display: inline-block;
+  }
+  @keyframes pop {
+    0% { transform: scale(0); opacity: 0; }
+    70% { transform: scale(1.3); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ── RESET BUTTON ────────────────────────────────────── */
+  .reset-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #7C3AED, #4F46E5);
+    color: #fff;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 14px rgba(124,58,237,0.35);
+  }
+  .reset-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(124,58,237,0.4); }
+  .reset-btn:active { transform: translateY(0); }
+
+  /* ── CLICK TOOLTIP ───────────────────────────────────── */
+  .click-tip {
+    font-size: 0.78rem;
+    text-align: center;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .click-tip span { color: var(--point-color); }
+
+  /* ===== Math Interactives look ===== */
+  :root { --bg:#fff; --text:#171717; --muted:#686868; --shadow:0 4px 0 #171717; --line:2.5px solid #171717; }
+  body, header h1, .section-title, .eq-label, input[type="number"], .zoom-val, .point-coords, .reset-btn { font-family:"Trebuchet MS",Arial,sans-serif; }
+  body { padding-bottom:16px; }
+  header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:8px 16px; background:#fff; color:#171717; border-bottom:2px solid #171717; text-align:left; overflow:visible; }
+  header::before { display:none; }
+  header h1 { font-size:1.6rem; font-weight:900; text-shadow:none; text-decoration:underline; text-decoration-color:#ffe58a; text-decoration-thickness:8px; text-underline-offset:6px; text-decoration-skip-ink:none; }
+  header p { display:none; }
+  .star-deco { display:none; }
+  .mi { display:flex; align-items:center; gap:8px; font-weight:900; font-size:1.2rem; color:inherit; text-decoration:none; }
+  .mi span { width:36px; height:36px; display:grid; place-items:center; background:#ffe58a; border:var(--line); border-radius:12px; transform:rotate(-4deg); }
+  .tools { display:flex; gap:8px; }
+  .pill { font:bold 1rem "Trebuchet MS",Arial,sans-serif; padding:6px 16px; border:2px solid #171717; border-radius:30px; background:#fff; color:#171717; text-decoration:none; cursor:pointer; transition:transform .18s, box-shadow .18s; }
+  .pill:hover, .zoom-btn:hover, .reset-btn:hover { transform:translateY(-2px); box-shadow:0 4px 0 #171717; }
+  .pill:focus-visible, button:focus-visible, a:focus-visible { outline:4px solid #2769d9; outline-offset:4px; }
+
+  .main { padding-top:16px; gap:16px; }
+  .graph-card, .section-card { border:var(--line); }
+  canvas { max-width:min(500px, calc(100vh - 230px)); min-width:280px; }
+  .zoom-btn { border:2px solid #171717; }
+  .zoom-btn:hover { background:#ffe58a; border-color:#171717; color:#171717; }
+  input[type="number"] { border:2px solid #171717; background:#fff; }
+  .reset-btn { background:#171717; border-radius:30px; box-shadow:none; }
+
+  /* x and y side by side so the whole tool fits on a projector */
+  .panel { display:grid; grid-template-columns:1fr 1fr; gap:14px; flex:1 1 360px; max-width:440px; align-content:start; }
+  .panel > :nth-child(n+3) { grid-column:1 / -1; }
+  .section-card { padding:14px; }
+  .step { padding:7px 10px; }
+  @media (max-width:520px) { .panel { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="mi" href="https://im.j10education.com/"><span>&pi;</span> Math Interactives</a>
+  <h1><span class="star-deco">⭐</span> Cartesian Explorer <span class="star-deco">⭐</span></h1>
+  <p>Find any point on the graph — just type X and Y!</p>
+  <div class="tools">
+    <button class="pill" id="fullBtn">Full screen</button>
+    <a class="pill" href="https://im.j10education.com/">&larr; Home</a>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- GRAPH -->
+  <div class="graph-card">
+    <canvas id="graph" width="500" height="500"></canvas>
+    <div class="zoom-row">
+      <span class="zoom-label">Zoom</span>
+      <button class="zoom-btn" id="zoomIn" title="Zoom In">＋</button>
+      <span class="zoom-val" id="zoomVal">Showing 0 – 10</span>
+      <button class="zoom-btn" id="zoomOut" title="Zoom Out">－</button>
+    </div>
+    <p class="click-tip">💡 You can also <span>click anywhere</span> on the graph to set a point!</p>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="panel">
+
+    <!-- X INPUT -->
+    <div class="section-card">
+      <div class="section-title"><span class="dot-x"></span> Set the X value</div>
+      <div class="input-group">
+        <div class="input-label">How far along →</div>
+        <div class="input-row">
+          <span class="eq-label x">x =</span>
+          <input id="xInput" class="x-input" type="number" min="0" max="99" placeholder="?" autocomplete="off">
+        </div>
+        <div class="hint-text">📍 Watch the <span style="color:var(--x-color);margin:0 3px">red</span> line appear!</div>
+      </div>
+    </div>
+
+    <!-- Y INPUT -->
+    <div class="section-card">
+      <div class="section-title"><span class="dot-y"></span> Set the Y value</div>
+      <div class="input-group">
+        <div class="input-label">How far up ↑</div>
+        <div class="input-row">
+          <span class="eq-label y">y =</span>
+          <input id="yInput" class="y-input" type="number" min="0" max="99" placeholder="?" autocomplete="off">
+        </div>
+        <div class="hint-text">📍 Watch the <span style="color:var(--y-color);margin:0 3px">teal</span> line appear!</div>
+      </div>
+    </div>
+
+    <!-- STEPS / STATUS -->
+    <div class="section-card">
+      <div class="section-title"><span class="dot-p"></span> Where is the point?</div>
+      <div class="step-list">
+        <div class="step step-x" id="stepX">
+          <span class="step-icon">→</span>
+          <span id="stepXText">Enter X to go right</span>
+        </div>
+        <div class="step step-y" id="stepY">
+          <span class="step-icon">↑</span>
+          <span id="stepYText">Enter Y to go up</span>
+        </div>
+        <div class="step step-p" id="stepP">
+          <span class="step-icon">⭐</span>
+          <span id="stepPText">Both X and Y → your point!</span>
+        </div>
+      </div>
+
+      <div class="point-display" id="pointDisplay" style="display:none">
+        <div class="point-coords" id="pointCoords"></div>
+        <div class="point-sub">is the point on the graph!</div>
+        <div id="celebrateEmoji" class="celebrate"></div>
+      </div>
+    </div>
+
+    <!-- RESET -->
+    <button class="reset-btn" id="resetBtn">🔄 Clear &amp; Start Over</button>
+
+  </div>
+</div>
+
+<script>
+// ── STATE ────────────────────────────────────────────────
+let maxVal = 10;
+let xVal = null;
+let yVal = null;
+let time = 0;
+
+const canvas = document.getElementById('graph');
+const ctx = canvas.getContext('2d');
+const W = canvas.width;
+const H = canvas.height;
+
+const PAD = { left: 52, bottom: 52, top: 26, right: 24 };
+
+// ── COORDINATE HELPERS ───────────────────────────────────
+function gridW() { return W - PAD.left - PAD.right; }
+function gridH() { return H - PAD.top - PAD.bottom; }
+function cellW() { return gridW() / maxVal; }
+function cellH() { return gridH() / maxVal; }
+
+function toCanvas(gx, gy) {
+  return {
+    x: PAD.left + gx * cellW(),
+    y: H - PAD.bottom - gy * cellH()
+  };
+}
+function fromCanvas(cx, cy) {
+  return {
+    gx: (cx - PAD.left) / cellW(),
+    gy: (H - PAD.bottom - cy) / cellH()
+  };
+}
+
+// ── DRAWING ──────────────────────────────────────────────
+function draw() {
+  time += 0.04;
+  ctx.clearRect(0, 0, W, H);
+
+  // White background
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.roundRect(0, 0, W, H, 10);
+  ctx.fill();
+
+  const gW = gridW(), gH = gridH();
+  const cW = cellW(), cH = cellH();
+  const ox = PAD.left, oy = H - PAD.bottom;
+
+  // ── GRID ──
+  ctx.strokeStyle = '#EBEBEB';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= maxVal; i++) {
+    // vertical
+    ctx.beginPath();
+    ctx.moveTo(ox + i * cW, PAD.top);
+    ctx.lineTo(ox + i * cW, oy);
+    ctx.stroke();
+    // horizontal
+    ctx.beginPath();
+    ctx.moveTo(ox, oy - i * cH);
+    ctx.lineTo(ox + gW, oy - i * cH);
+    ctx.stroke();
+  }
+
+  // ── X DASHED LINE ──
+  if (xVal !== null) {
+    const cx = ox + xVal * cW;
+    if (cx >= ox && cx <= ox + gW) {
+      // Shaded column
+      ctx.fillStyle = 'rgba(255,87,87,0.06)';
+      ctx.fillRect(cx - cW * 0.5, PAD.top, cW, gH);
+
+      ctx.strokeStyle = '#FF5757';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([10, 6]);
+      ctx.beginPath();
+      ctx.moveTo(cx, PAD.top + 4);
+      ctx.lineTo(cx, oy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Pulsing dot on x-axis
+      const pulse = 0.65 + 0.35 * Math.sin(time * 3.5);
+      const r = 9 * pulse;
+      ctx.beginPath();
+      ctx.arc(cx, oy, r + 6, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,87,87,${0.15 * pulse})`;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, oy, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#FF5757';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, oy, r * 0.45, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+
+      // X label on axis
+      ctx.fillStyle = '#FF5757';
+      ctx.font = 'bold 14px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(xVal, cx, oy + 32);
+    }
+  }
+
+  // ── Y DASHED LINE ──
+  if (yVal !== null) {
+    const cy = oy - yVal * cH;
+    if (cy >= PAD.top && cy <= oy) {
+      // Shaded row
+      ctx.fillStyle = 'rgba(0,180,166,0.06)';
+      ctx.fillRect(ox, cy - cH * 0.5, gW, cH);
+
+      ctx.strokeStyle = '#00B4A6';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([10, 6]);
+      ctx.beginPath();
+      ctx.moveTo(ox, cy);
+      ctx.lineTo(ox + gW - 4, cy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Pulsing dot on y-axis
+      const pulse = 0.65 + 0.35 * Math.sin(time * 3.5 + 1.3);
+      const r = 9 * pulse;
+      ctx.beginPath();
+      ctx.arc(ox, cy, r + 6, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0,180,166,${0.15 * pulse})`;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(ox, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#00B4A6';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(ox, cy, r * 0.45, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+
+      // Y label on axis
+      ctx.fillStyle = '#00B4A6';
+      ctx.font = 'bold 14px Nunito, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(yVal, ox - 28, cy + 5);
+    }
+  }
+
+  // ── AXES ──
+  ctx.setLineDash([]);
+  ctx.strokeStyle = '#2D2D2D';
+  ctx.lineWidth = 2.5;
+  // x-axis
+  ctx.beginPath();
+  ctx.moveTo(ox, oy);
+  ctx.lineTo(ox + gW + 8, oy);
+  ctx.stroke();
+  // x arrow
+  ctx.beginPath();
+  ctx.moveTo(ox + gW + 8, oy);
+  ctx.lineTo(ox + gW + 2, oy - 5);
+  ctx.lineTo(ox + gW + 2, oy + 5);
+  ctx.fillStyle = '#2D2D2D';
+  ctx.fill();
+  // y-axis
+  ctx.beginPath();
+  ctx.moveTo(ox, oy);
+  ctx.lineTo(ox, PAD.top - 8);
+  ctx.stroke();
+  // y arrow
+  ctx.beginPath();
+  ctx.moveTo(ox, PAD.top - 8);
+  ctx.lineTo(ox - 5, PAD.top - 2);
+  ctx.lineTo(ox + 5, PAD.top - 2);
+  ctx.fillStyle = '#2D2D2D';
+  ctx.fill();
+
+  // ── AXIS NUMBERS ──
+  ctx.fillStyle = '#888';
+  ctx.font = '13px Nunito, sans-serif';
+
+  // Don't redraw x-val in red if already done, skip it
+  const skipX = (xVal !== null) ? xVal : -1;
+  const skipY = (yVal !== null) ? yVal : -1;
+
+  for (let i = 1; i <= maxVal; i++) {
+    // x numbers
+    if (i !== skipX) {
+      ctx.fillStyle = '#888';
+      ctx.textAlign = 'center';
+      ctx.fillText(i, ox + i * cW, oy + 19);
+    }
+    // y numbers
+    if (i !== skipY) {
+      ctx.fillStyle = '#888';
+      ctx.textAlign = 'right';
+      ctx.fillText(i, ox - 10, oy - i * cH + 5);
+    }
+  }
+  // origin
+  ctx.fillStyle = '#AAA';
+  ctx.textAlign = 'right';
+  ctx.font = '12px Nunito, sans-serif';
+  ctx.fillText('0', ox - 9, oy + 17);
+
+  // Axis name labels
+  ctx.fillStyle = '#2D2D2D';
+  ctx.font = "bold 16px 'Fredoka One', cursive";
+  ctx.textAlign = 'left';
+  ctx.fillText('x', ox + gW + 14, oy + 6);
+  ctx.textAlign = 'center';
+  ctx.fillText('y', ox, PAD.top - 14);
+
+  // ── INTERSECTION POINT ──
+  if (xVal !== null && yVal !== null) {
+    const cx = ox + xVal * cW;
+    const cy = oy - yVal * cH;
+    if (cx >= ox && cx <= ox + gW && cy >= PAD.top && cy <= oy) {
+      // Ripple rings
+      for (let i = 0; i < 3; i++) {
+        const phase = ((time * 1.8 + i * 1.2) % (Math.PI * 2));
+        const scale = 1 + Math.abs(Math.sin(phase)) * 1.5;
+        const alpha = Math.max(0, 0.5 - Math.abs(Math.sin(phase)) * 0.5);
+        ctx.beginPath();
+        ctx.arc(cx, cy, 14 * scale, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(124,58,237,${alpha})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // Star burst lines
+      const starPulse = 0.85 + 0.15 * Math.sin(time * 4);
+      ctx.strokeStyle = 'rgba(124,58,237,0.35)';
+      ctx.lineWidth = 1.5;
+      for (let a = 0; a < 8; a++) {
+        const angle = (a / 8) * Math.PI * 2 + time * 0.4;
+        const len = 22 * starPulse;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(angle) * 14, cy + Math.sin(angle) * 14);
+        ctx.lineTo(cx + Math.cos(angle) * len, cy + Math.sin(angle) * len);
+        ctx.stroke();
+      }
+
+      // Main point
+      ctx.beginPath();
+      ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+      ctx.fillStyle = '#7C3AED';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+
+      // Coordinate label bubble
+      const labelX = cx + (cx > W * 0.7 ? -90 : 16);
+      const labelY = cy + (cy < H * 0.2 ? 28 : -14);
+      const label = `(${xVal}, ${yVal})`;
+      ctx.font = "bold 15px 'Fredoka One', cursive";
+      ctx.textAlign = 'left';
+      const tw = ctx.measureText(label).width;
+      const bw = tw + 18, bh = 28;
+      ctx.fillStyle = '#7C3AED';
+      ctx.beginPath();
+      ctx.roundRect(labelX - 2, labelY - 20, bw, bh, 8);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.fillText(label, labelX + 7, labelY - 1);
+    }
+  }
+
+  requestAnimationFrame(draw);
+}
+
+// ── UPDATE UI ────────────────────────────────────────────
+function updateUI() {
+  const stepX = document.getElementById('stepX');
+  const stepY = document.getElementById('stepY');
+  const stepP = document.getElementById('stepP');
+  const stepXText = document.getElementById('stepXText');
+  const stepYText = document.getElementById('stepYText');
+  const stepPText = document.getElementById('stepPText');
+  const pointDisplay = document.getElementById('pointDisplay');
+  const pointCoords = document.getElementById('pointCoords');
+  const celebrateEmoji = document.getElementById('celebrateEmoji');
+
+  if (xVal !== null) {
+    stepX.classList.add('active');
+    stepXText.textContent = `x = ${xVal} → go right ${xVal} step${xVal !== 1 ? 's' : ''}!`;
+  } else {
+    stepX.classList.remove('active');
+    stepXText.textContent = 'Enter X to move right →';
+  }
+
+  if (yVal !== null) {
+    stepY.classList.add('active');
+    stepYText.textContent = `y = ${yVal} → go up ${yVal} step${yVal !== 1 ? 's' : ''}!`;
+  } else {
+    stepY.classList.remove('active');
+    stepYText.textContent = 'Enter Y to go up ↑';
+  }
+
+  if (xVal !== null && yVal !== null) {
+    stepP.classList.add('active');
+    stepPText.textContent = `Where they cross = the point!`;
+    pointDisplay.style.display = 'block';
+    pointCoords.textContent = `(${xVal}, ${yVal})`;
+    celebrateEmoji.textContent = '🎉';
+    // Restart animation
+    celebrateEmoji.style.animation = 'none';
+    celebrateEmoji.offsetHeight;
+    celebrateEmoji.style.animation = 'pop 0.5s ease both';
+  } else {
+    stepP.classList.remove('active');
+    stepPText.textContent = 'Both X and Y → your point!';
+    pointDisplay.style.display = 'none';
+  }
+
+  document.getElementById('zoomVal').textContent = `0 – ${maxVal}`;
+}
+
+// ── EVENTS ───────────────────────────────────────────────
+document.getElementById('xInput').addEventListener('input', function () {
+  const v = parseFloat(this.value);
+  xVal = (this.value !== '' && !isNaN(v) && v >= 0) ? v : null;
+  updateUI();
+});
+
+document.getElementById('yInput').addEventListener('input', function () {
+  const v = parseFloat(this.value);
+  yVal = (this.value !== '' && !isNaN(v) && v >= 0) ? v : null;
+  updateUI();
+});
+
+document.getElementById('zoomIn').addEventListener('click', () => {
+  if (maxVal > 5) { maxVal -= 1; updateUI(); }
+});
+
+document.getElementById('zoomOut').addEventListener('click', () => {
+  if (maxVal < 25) { maxVal += 1; updateUI(); }
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  xVal = null; yVal = null;
+  document.getElementById('xInput').value = '';
+  document.getElementById('yInput').value = '';
+  updateUI();
+});
+
+// ── CLICK ON CANVAS ──────────────────────────────────────
+canvas.addEventListener('click', function (e) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = W / rect.width;
+  const scaleY = H / rect.height;
+  const cx = (e.clientX - rect.left) * scaleX;
+  const cy = (e.clientY - rect.top) * scaleY;
+  const { gx, gy } = fromCanvas(cx, cy);
+
+  if (gx >= 0 && gx <= maxVal && gy >= 0 && gy <= maxVal) {
+    xVal = Math.round(gx * 10) / 10;
+    yVal = Math.round(gy * 10) / 10;
+    document.getElementById('xInput').value = xVal;
+    document.getElementById('yInput').value = yVal;
+    updateUI();
+  }
+});
+
+// ── FULL SCREEN ──
+document.getElementById('fullBtn').addEventListener('click', () => {
+  document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+});
+
+// ── START ────────────────────────────────────────────────
+updateUI();
+draw();
+</script>
+</body>
+</html>
