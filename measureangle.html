@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Angle Measurement Lab | Math Interactives</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .dashboard {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 860px;
+        }
+        .control-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .checklist-container {
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin: 5px 0;
+        }
+        .checklist-container h3 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+            font-size: 18px;
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 5px;
+        }
+        .step-item {
+            display: block;
+            margin: 8px 0;
+            font-size: 16px;
+            font-weight: bold;
+            color: #34495e;
+            cursor: pointer;
+        }
+        .step-item input[type="checkbox"] {
+            transform: scale(1.5);
+            margin-right: 15px;
+            cursor: pointer;
+            accent-color: #27ae60;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        button:hover { background-color: #2980b9; }
+        .action-btn { background-color: #9b59b6; }
+        .action-btn:hover { background-color: #8e44ad; }
+        .nudge-btn { background-color: #e67e22; padding: 10px; }
+        .nudge-btn:hover { background-color: #d35400; }
+        .reveal-btn { background-color: #2ecc71; }
+        .reveal-btn:hover { background-color: #27ae60; }
+        .learn-btn { background-color: #f1c40f; color: #2c3e50; }
+        .learn-btn:hover { background-color: #f39c12; }
+        
+        input[type="range"] { width: 150px; cursor: pointer; }
+        input[type="number"] {
+            width: 70px; padding: 8px; font-size: 16px;
+            text-align: center; border: 2px solid #bdc3c7; border-radius: 5px;
+        }
+        .answer-display {
+            font-size: 24px; font-weight: bold; color: #e74c3c;
+            min-width: 80px; display: inline-block;
+        }
+        #mathCanvas {
+            background-color: white; border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1); cursor: grab;
+        }
+        #mathCanvas:active { cursor: grabbing; }
+
+        /* Modal Styles */
+        .modal {
+            display: none; position: fixed; z-index: 10;
+            left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.6); backdrop-filter: blur(3px);
+        }
+        .modal-content {
+            background-color: #fff; margin: 5% auto; padding: 30px;
+            border-radius: 12px; width: 800px; max-width: 90%;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3); position: relative;
+            text-align: center;
+        }
+        .close-btn {
+            position: absolute; top: 15px; right: 25px;
+            color: #aaa; font-size: 30px; font-weight: bold; cursor: pointer;
+        }
+        .close-btn:hover { color: #333; }
+        
+        .modal-body { display: flex; gap: 20px; align-items: flex-start; text-align: left; margin-top: 20px; }
+        .modal-controls { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+        .modal-canvas-container { flex: 2; background: #f9f9f9; border-radius: 8px; border: 1px solid #ddd; padding: 10px;}
+        .info-box { background: #e8f4f8; padding: 15px; border-radius: 8px; border-left: 5px solid #3498db; margin-top: 15px; min-height: 80px; }
+        
+        .type-slider-container { width: 100%; margin: 20px 0; }
+        .type-slider-container input { width: 100%; }
+        #angleTypeTitle { font-size: 32px; font-weight: bold; margin: 10px 0; }
+    
+        /* ===== Math Interactives look ===== */
+        body { font-family:"Trebuchet MS",Arial,sans-serif; background:#fff; color:#171717; padding:0 0 12px; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:12px; }
+        header { flex-basis:100%; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:8px 16px; border-bottom:2px solid #171717; }
+        h1, h2 { color:#171717; font-weight:900; text-decoration:underline; text-decoration-color:#ffe58a; text-decoration-thickness:8px; text-underline-offset:6px; text-decoration-skip-ink:none; }
+        h1 { margin:0; font-size:1.6rem; }
+        .mi { display:flex; align-items:center; gap:8px; font-weight:900; font-size:1.2rem; color:inherit; text-decoration:none; }
+        .mi span { width:36px; height:36px; display:grid; place-items:center; background:#ffe58a; border:2.5px solid #171717; border-radius:12px; transform:rotate(-4deg); }
+        .tools { display:flex; gap:8px; }
+        button, button:hover, .pill { font-family:inherit; font-size:15px; font-weight:bold; background:#fff; color:#171717; border:2px solid #171717; border-radius:30px; padding:7px 14px; cursor:pointer; text-decoration:none; transition:transform .18s, box-shadow .18s; }
+        button:hover, .pill:hover { transform:translateY(-2px); box-shadow:0 4px 0 #171717; }
+        button:focus-visible, a:focus-visible, input:focus-visible { outline:4px solid #2769d9; outline-offset:4px; }
+        .action-btn, .action-btn:hover { background:#b9ddff; }
+        .reveal-btn, .reveal-btn:hover { background:#ffe58a; }
+        .control-row button[onclick="generateRandomAngle()"] { background:#171717; color:#fff; }
+        .nudge-btn, .nudge-btn:hover { padding:6px 10px; background:#fff; }
+        .learn-btn, .learn-btn:hover { background:#fff; color:#171717; }
+        .dashboard { width:400px; margin:0; padding:14px; gap:8px; border:2.5px solid #171717; border-radius:20px; box-shadow:0 4px 0 #171717; box-sizing:border-box; }
+        .control-row { gap:8px; }
+        .checklist-container { background:#f7f7f4; border:2px solid #171717; border-radius:16px; padding:10px 14px; margin:0; }
+        .checklist-container h3 { font-size:16px; color:#171717; border-color:#171717; }
+        .step-item { font-size:14px; color:#171717; margin:7px 0; }
+        input[type="number"] { border:2px solid #171717; border-radius:12px; }
+        #mathCanvas { width:min(900px, calc((100vh - 90px) * 1.5), calc(100vw - 448px)); height:auto; border:2.5px solid #171717; border-radius:20px; box-shadow:0 4px 0 #171717; }
+        .modal-content { border:2.5px solid #171717; border-radius:20px; margin:2% auto; max-height:92vh; overflow:auto; box-sizing:border-box; }
+        .info-box { background:#f7f7f4; border:2px solid #171717; border-radius:16px; }
+        @media (max-width:900px) { #mathCanvas { width:calc(100vw - 24px); } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a class="mi" href="https://im.j10education.com/"><span>&pi;</span> Math Interactives</a>
+        <h1>Angle Measurement Lab</h1>
+        <div class="tools">
+            <button class="pill" id="fullBtn">Full screen</button>
+            <a class="pill" href="https://im.j10education.com/">&larr; Home</a>
+        </div>
+    </header>
+    
+    <div class="dashboard">
+        <div class="control-row">
+            <button class="learn-btn" onclick="openModal('partsModal')">📖 Learn Protractor Parts</button>
+            <button class="learn-btn" onclick="openModal('typesModal')">📐 Learn Angle Types</button>
+        </div>
+        
+        <hr style="width: 100%; border: 0; border-top: 1px solid #eee;">
+        
+        <div class="checklist-container">
+            <h3>✅ Steps to Measure:</h3>
+            <label class="step-item"><input type="checkbox" class="step-check"> 1. Place the Origin (crosshair) exactly on the Vertex.</label>
+            <label class="step-item"><input type="checkbox" class="step-check"> 2. Rotate the Protractor to line up the Baseline with one ray.</label>
+            <label class="step-item"><input type="checkbox" class="step-check"> 3. Find where the baseline ray points to 0&deg; (Inner or Outer scale?).</label>
+            <label class="step-item"><input type="checkbox" class="step-check"> 4. Follow that same scale to read the number at the second ray.</label>
+        </div>
+        
+        <div class="control-row">
+            <button onclick="generateRandomAngle()">1. Generate New Angle</button>
+            <button class="action-btn" onclick="snapToVertex()">2. Snap Protractor to Vertex</button>
+        </div>
+        
+        <div class="control-row">
+            <label><strong>3. Rotate Protractor:</strong></label>
+            <input type="range" id="rotateSlider" min="-360" max="360" value="0" oninput="updateRotationFromSlider()">
+            <button class="nudge-btn" onclick="nudgeRotation(-1)">-1&deg;</button>
+            <input type="number" id="degreeInput" value="0" oninput="updateRotationFromInput()">
+            <button class="nudge-btn" onclick="nudgeRotation(1)">+1&deg;</button>
+        </div>
+
+        <div class="control-row">
+            <button class="reveal-btn" onclick="toggleAnswer()">4. Reveal Answer</button>
+            <span id="answerBox" class="answer-display">???&deg;</span>
+        </div>
+    </div>
+
+    <canvas id="mathCanvas" width="900" height="600"></canvas>
+
+    <div id="partsModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('partsModal')">&times;</span>
+            <h2>Parts of a Protractor</h2>
+            <div class="modal-body">
+                <div class="modal-controls">
+                    <button onclick="highlightPart('origin')">Origin / Vertex Hole</button>
+                    <button onclick="highlightPart('baseline')">Baseline</button>
+                    <button onclick="highlightPart('inner')">Inner Scale</button>
+                    <button onclick="highlightPart('outer')">Outer Scale</button>
+                    <button onclick="highlightPart('none')" style="background-color: #95a5a6;">Clear</button>
+                    <div id="partInfo" class="info-box">
+                        <strong>Select a part above to learn about it!</strong>
+                    </div>
+                </div>
+                <div class="modal-canvas-container">
+                    <canvas id="partsCanvas" width="450" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="typesModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('typesModal')">&times;</span>
+            <h2>Types of Angles</h2>
+            <div class="type-slider-container">
+                <label>Drag to change the angle: <strong><span id="typeDegreeDisplay">45</span>&deg;</strong></label>
+                <br><br>
+                <input type="range" id="typeSlider" min="1" max="360" value="45" oninput="updateAngleType()">
+            </div>
+            <div id="angleTypeTitle" style="color: #3498db;">Acute Angle</div>
+            <div id="angleTypeInfo" class="info-box">An angle less than 90&deg;. It is smaller than a perfect corner.</div>
+            <div class="modal-canvas-container" style="margin-top: 20px; display: flex; justify-content: center;">
+                <canvas id="typesCanvas" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- MAIN CANVAS LOGIC ---
+        const canvas = document.getElementById('mathCanvas');
+        const ctx = canvas.getContext('2d');
+        const rotateSlider = document.getElementById('rotateSlider');
+        const degreeInput = document.getElementById('degreeInput');
+        const answerBox = document.getElementById('answerBox');
+
+        let angleSize = 45; 
+        let angleOrientation = 0; 
+        let showingAnswer = false;
+        
+        let protractor = { x: 150, y: 150, rotation: 0, radius: 250, isDragging: false };
+
+        function updateRotationFromSlider() {
+            protractor.rotation = parseInt(rotateSlider.value) || 0;
+            degreeInput.value = protractor.rotation;
+            drawMain();
+        }
+
+        function updateRotationFromInput() {
+            protractor.rotation = parseInt(degreeInput.value) || 0;
+            rotateSlider.value = protractor.rotation;
+            drawMain();
+        }
+
+        function nudgeRotation(amount) {
+            let current = parseInt(degreeInput.value) || 0;
+            current += amount;
+            degreeInput.value = current;
+            rotateSlider.value = current;
+            protractor.rotation = current;
+            drawMain();
+        }
+
+        function snapToVertex() {
+            protractor.x = canvas.width / 2;
+            protractor.y = canvas.height / 2;
+            drawMain();
+        }
+
+        function toggleAnswer() {
+            showingAnswer = !showingAnswer;
+            answerBox.innerText = showingAnswer ? angleSize + "°" : "???°";
+        }
+
+        function generateRandomAngle() {
+            // 70% chance of standard angle, 30% chance of reflex angle
+            if (Math.random() > 0.3) {
+                angleSize = Math.floor(Math.random() * 160) + 15; // 15 to 175
+            } else {
+                angleSize = Math.floor(Math.random() * 160) + 185; // 185 to 345
+            }
+            
+            angleOrientation = Math.floor(Math.random() * 360); 
+            protractor.x = 150; protractor.y = 150; protractor.rotation = 0;
+            rotateSlider.value = 0; degreeInput.value = 0;
+            showingAnswer = false; answerBox.innerText = "???°";
+            
+            // RESET ALL CHECKBOXES
+            const checkboxes = document.querySelectorAll('.step-check');
+            checkboxes.forEach(cb => cb.checked = false);
+            
+            drawMain();
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = (e.clientX - rect.left) * canvas.width / rect.width;
+            const mouseY = (e.clientY - rect.top) * canvas.height / rect.height;
+            if (Math.hypot(mouseX - protractor.x, mouseY - protractor.y) < protractor.radius) {
+                protractor.isDragging = true;
+            }
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (protractor.isDragging) {
+                const rect = canvas.getBoundingClientRect();
+                protractor.x = (e.clientX - rect.left) * canvas.width / rect.width;
+                protractor.y = (e.clientY - rect.top) * canvas.height / rect.height;
+                drawMain();
+            }
+        });
+
+        window.addEventListener('mouseup', () => { protractor.isDragging = false; });
+
+        function drawAngle(context, cx, cy, size, orientation, lineLength, thick) {
+            const radBase = orientation * Math.PI / 180;
+            const radTop = (orientation - size) * Math.PI / 180;
+
+            context.lineWidth = thick; context.lineCap = "round";
+
+            // Draw the inner arc to explicitly show angle size (crucial for reflex angles)
+            context.beginPath();
+            context.arc(cx, cy, 60, radBase, radTop, true);
+            context.strokeStyle = "rgba(44, 62, 80, 0.15)";
+            context.lineWidth = 25;
+            context.stroke();
+
+            // Outline for the arc
+            context.beginPath();
+            context.arc(cx, cy, 60, radBase, radTop, true);
+            context.strokeStyle = "#7f8c8d";
+            context.lineWidth = 2;
+            context.stroke();
+
+            // Ray 1 (Red)
+            context.strokeStyle = "#e74c3c"; 
+            context.beginPath(); context.moveTo(cx, cy);
+            context.lineTo(cx + lineLength * Math.cos(radBase), cy + lineLength * Math.sin(radBase)); context.stroke();
+
+            // Ray 2 (Green)
+            context.strokeStyle = "#27ae60"; 
+            context.beginPath(); context.moveTo(cx, cy);
+            context.lineTo(cx + lineLength * Math.cos(radTop), cy + lineLength * Math.sin(radTop)); context.stroke();
+
+            // Vertex
+            context.fillStyle = "#2c3e50"; 
+            context.beginPath(); context.arc(cx, cy, 8, 0, Math.PI * 2); context.fill();
+        }
+
+        function renderProtractor(context, x, y, radius, rotation, highlight = 'none') {
+            context.save();
+            context.translate(x, y);
+            context.rotate(rotation * Math.PI / 180);
+
+            context.beginPath();
+            context.arc(0, 0, radius, Math.PI, 0, false);
+            context.lineTo(radius + 10, 0); 
+            context.lineTo(-radius - 10, 0);
+            context.closePath();
+            
+            context.fillStyle = "rgba(173, 216, 230, 0.4)"; 
+            context.fill();
+            context.strokeStyle = "#2980b9";
+            context.lineWidth = 2;
+            context.stroke();
+
+            if (highlight === 'baseline') {
+                context.beginPath();
+                context.moveTo(-radius, 0); context.lineTo(radius, 0);
+                context.strokeStyle = "rgba(241, 196, 15, 0.8)";
+                context.lineWidth = 8;
+                context.stroke();
+            }
+
+            context.beginPath();
+            context.moveTo(-15, 0); context.lineTo(15, 0);
+            context.moveTo(0, -15); context.lineTo(0, 15);
+            context.strokeStyle = "red"; context.lineWidth = 2; context.stroke();
+            context.fillStyle = "red";
+            context.beginPath(); context.arc(0, 0, 4, 0, Math.PI * 2); context.fill();
+
+            if (highlight === 'origin') {
+                context.beginPath(); context.arc(0, 0, 15, 0, Math.PI * 2);
+                context.fillStyle = "rgba(241, 196, 15, 0.8)"; context.fill();
+            }
+
+            context.textAlign = "center"; context.textBaseline = "middle";
+            
+            for (let i = 0; i <= 180; i++) {
+                let angle = Math.PI - (i * Math.PI / 180); 
+                let innerTick = radius - 10;
+                if (i % 10 === 0) innerTick = radius - 30;
+                else if (i % 5 === 0) innerTick = radius - 20;
+
+                let x1 = radius * Math.cos(angle); let y1 = -radius * Math.sin(angle);
+                let x2 = innerTick * Math.cos(angle); let y2 = -innerTick * Math.sin(angle);
+
+                context.beginPath(); context.moveTo(x1, y1); context.lineTo(x2, y2);
+                context.strokeStyle = "#34495e"; context.lineWidth = (i % 10 === 0) ? 2 : 1; context.stroke();
+
+                if (i % 10 === 0) {
+                    context.fillStyle = (highlight === 'outer') ? "#f39c12" : "#2c3e50";
+                    context.font = (highlight === 'outer') ? "bold 18px Arial" : "bold 14px Arial";
+                    let txOut = (radius - 45) * Math.cos(angle); let tyOut = -(radius - 45) * Math.sin(angle);
+                    context.fillText(i, txOut, tyOut);
+
+                    context.fillStyle = (highlight === 'inner') ? "#f39c12" : "#2c3e50";
+                    context.font = (highlight === 'inner') ? "bold 16px Arial" : "12px Arial";
+                    let txIn = (radius - 65) * Math.cos(angle); let tyIn = -(radius - 65) * Math.sin(angle);
+                    context.fillText(180 - i, txIn, tyIn);
+                }
+            }
+            
+            context.fillStyle = "#2c3e50";
+            context.font = "bold 14px Arial"; context.fillText("BASELINE", 0, -20);
+            context.restore();
+        }
+
+        function drawMain() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawAngle(ctx, canvas.width/2, canvas.height/2, angleSize, angleOrientation, 300, 5);
+            renderProtractor(ctx, protractor.x, protractor.y, protractor.radius, protractor.rotation);
+        }
+
+        generateRandomAngle();
+
+        document.getElementById('fullBtn').addEventListener('click', () => {
+            document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+        });
+
+        // --- MODAL LOGIC ---
+        function openModal(id) {
+            document.getElementById(id).style.display = 'block';
+            if(id === 'partsModal') highlightPart('none');
+            if(id === 'typesModal') updateAngleType();
+        }
+        
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        // --- PARTS MODAL LOGIC ---
+        const partsCtx = document.getElementById('partsCanvas').getContext('2d');
+        const partInfoBox = document.getElementById('partInfo');
+        
+        const partDescriptions = {
+            'none': "<strong>Select a part above to learn about it!</strong>",
+            'origin': "<strong>Origin / Vertex Hole:</strong> This is the exact center of the protractor. You must place this perfectly over the vertex (the sharp corner) of your angle.",
+            'baseline': "<strong>Baseline:</strong> The straight line that runs through the origin. You must line this up perfectly with one of the lines (rays) of your angle.",
+            'inner': "<strong>Inner Scale:</strong> The numbers on the inside curve (usually 180 to 0 going left to right). Use this scale when your baseline is lined up with a ray pointing to the RIGHT.",
+            'outer': "<strong>Outer Scale:</strong> The numbers on the outside curve (usually 0 to 180 going left to right). Use this scale when your baseline is lined up with a ray pointing to the LEFT."
+        };
+
+        function highlightPart(part) {
+            partInfoBox.innerHTML = partDescriptions[part];
+            partsCtx.clearRect(0, 0, 450, 250);
+            renderProtractor(partsCtx, 225, 230, 200, 0, part);
+        }
+
+        // --- TYPES MODAL LOGIC ---
+        const typesCtx = document.getElementById('typesCanvas').getContext('2d');
+        const typeSlider = document.getElementById('typeSlider');
+        const typeDegreeDisplay = document.getElementById('typeDegreeDisplay');
+        const angleTypeTitle = document.getElementById('angleTypeTitle');
+        const angleTypeInfo = document.getElementById('angleTypeInfo');
+
+        function updateAngleType() {
+            let deg = parseInt(typeSlider.value);
+            typeDegreeDisplay.innerText = deg;
+            
+            let typeColor = "";
+            
+            if (deg < 90) {
+                angleTypeTitle.innerText = "Acute Angle";
+                angleTypeInfo.innerHTML = "An angle less than 90&deg;. It is smaller than a perfect corner.";
+                typeColor = "#3498db"; // Blue
+            } else if (deg === 90) {
+                angleTypeTitle.innerText = "Right Angle";
+                angleTypeInfo.innerHTML = "Exactly 90&deg;. It makes a perfect square corner, like the edge of a book.";
+                typeColor = "#e74c3c"; // Red
+            } else if (deg > 90 && deg < 180) {
+                angleTypeTitle.innerText = "Obtuse Angle";
+                angleTypeInfo.innerHTML = "An angle greater than 90&deg; but less than 180&deg;. It is wider than a perfect corner.";
+                typeColor = "#f39c12"; // Orange
+            } else if (deg === 180) {
+                angleTypeTitle.innerText = "Straight Angle";
+                angleTypeInfo.innerHTML = "Exactly 180&deg;. It looks just like a perfectly straight line!";
+                typeColor = "#27ae60"; // Green
+            } else if (deg > 180 && deg < 360) {
+                angleTypeTitle.innerText = "Reflex Angle";
+                angleTypeInfo.innerHTML = "An angle greater than 180&deg; but less than 360&deg;. It bends backward past a straight line!";
+                typeColor = "#8e44ad"; // Purple
+            } else if (deg === 360) {
+                angleTypeTitle.innerText = "Full Rotation";
+                angleTypeInfo.innerHTML = "Exactly 360&deg;. A complete circle!";
+                typeColor = "#c0392b"; // Dark Red
+            }
+
+            angleTypeTitle.style.color = typeColor;
+            
+            typesCtx.clearRect(0, 0, 400, 200);
+            
+            let cx = 200; let cy = 130; let len = 120;
+            let radTop = (0 - deg) * Math.PI / 180;
+
+            typesCtx.lineWidth = 6;
+            typesCtx.lineCap = "round";
+
+            // Draw arc to show angle
+            typesCtx.beginPath();
+            typesCtx.arc(cx, cy, 40, 0, radTop, true);
+            
+            if (deg === 90) {
+                // Right angle square symbol
+                typesCtx.beginPath();
+                typesCtx.moveTo(cx + 30, cy); typesCtx.lineTo(cx + 30, cy - 30);
+                typesCtx.lineTo(cx, cy - 30);
+                typesCtx.stroke();
+            } else {
+                typesCtx.fillStyle = "rgba(0,0,0,0.05)";
+                typesCtx.fill();
+                typesCtx.strokeStyle = "#888";
+                typesCtx.lineWidth = 2;
+                typesCtx.stroke();
+            }
+
+            // Draw lines
+            typesCtx.lineWidth = 6;
+            typesCtx.strokeStyle = "#2c3e50"; 
+            typesCtx.beginPath(); typesCtx.moveTo(cx, cy); typesCtx.lineTo(cx + len, cy); typesCtx.stroke();
+            
+            typesCtx.strokeStyle = typeColor; 
+            typesCtx.beginPath(); typesCtx.moveTo(cx, cy); typesCtx.lineTo(cx + len * Math.cos(radTop), cy + len * Math.sin(radTop)); typesCtx.stroke();
+
+            // Vertex
+            typesCtx.fillStyle = "#2c3e50";
+            typesCtx.beginPath(); typesCtx.arc(cx, cy, 6, 0, Math.PI * 2); typesCtx.fill();
+        }
+    </script>
+</body>
+</html>
